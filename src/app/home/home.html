@@ -1,0 +1,277 @@
+@let c = t();
+
+<a class="skip" href="#main">{{ lang() === 'es' ? 'Saltar al contenido' : 'Skip to content' }}</a>
+
+<div class="progress" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="nav__brand" [href]="lang() === 'es' ? '/' : '/en'"><span class="nav__mark" aria-hidden="true">RI</span>Rebeca Insua</a>
+    <nav aria-label="Principal">
+      <a href="#experiencia" [class.is-active]="activeSection() === 'experiencia'">{{ c.nav.experience }}</a>
+      <a href="#proyectos" [class.is-active]="activeSection() === 'proyectos'">{{ c.nav.projects }}</a>
+      <a href="#contacto" [class.is-active]="activeSection() === 'contacto'">{{ c.nav.contact }}</a>
+    </nav>
+    <div class="nav__tools">
+      <a class="pill" [href]="c.nav.otherLangHref" [attr.hreflang]="lang() === 'es' ? 'en' : 'es'">{{ c.nav.otherLang }}</a>
+      <button class="pill" type="button" (click)="toggleTheme()" [attr.aria-label]="c.nav.theme" [title]="c.nav.theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="wrap hero__inner" [class.hero--photo]="photo">
+      <div class="hero__text">
+        <h1 appReveal>{{ titleParts()[0] }}<mark>{{ titleParts()[1] }}</mark>{{ titleParts()[2] }}</h1>
+        <p class="lead" appReveal="160">{{ c.hero.lead }}</p>
+        <div class="hero__cta" appReveal="240">
+          <a class="btn btn--primary" href="#proyectos">{{ c.hero.cv }} <span aria-hidden="true">↓</span></a>
+          <a class="btn" href="#contacto">{{ c.hero.contact }}</a>
+        </div>
+      </div>
+      @if (photo) {
+        <div class="hero__photo" appReveal="120">
+          <img [src]="photo" alt="Rebeca Insua" width="512" height="512" fetchpriority="high" />
+          <span class="hero__chip hero__chip--a" aria-hidden="true">
+            <svg class="hero__chip-logo" viewBox="0 0 24 24" focusable="false">
+              <defs>
+                <linearGradient id="ng-grad" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0" stop-color="#e40035" />
+                  <stop offset=".24" stop-color="#f60a48" />
+                  <stop offset=".35" stop-color="#f20755" />
+                  <stop offset=".49" stop-color="#dc087d" />
+                  <stop offset=".74" stop-color="#9717e7" />
+                  <stop offset="1" stop-color="#6c00f5" />
+                </linearGradient>
+              </defs>
+              <path fill="url(#ng-grad)" d="M16.712 17.711H7.288l-1.204 2.916L12 24l5.916-3.373-1.204-2.916ZM14.692 0l7.832 16.855.814-12.856L14.692 0ZM9.308 0 .662 3.999l.814 12.856L9.308 0Zm-.405 13.93h6.198L12 6.396 8.903 13.93Z" />
+            </svg>
+            Angular
+          </span>
+          <span class="hero__chip hero__chip--b" aria-hidden="true">
+            <svg class="hero__chip-logo" viewBox="0 0 24 24" focusable="false">
+              <path fill="#6db33f" d="m23.693 10.7058-4.73-8.1844c-.4094-.7106-1.4166-1.2942-2.2402-1.2942H7.2725c-.819 0-1.8308.5836-2.2402 1.2942L.307 10.7058c-.4095.7106-.4095 1.873 0 2.5837l4.7252 8.189c.4094.7107 1.4166 1.2943 2.2402 1.2943h9.455c.819 0 1.826-.5836 2.2402-1.2942l4.7252-8.189c.4095-.7107.4095-1.8732 0-2.5838zM10.9763 5.7547c0-.5365.4377-.9742.9742-.9742s.9742.4377.9742.9742v5.8217c0 .5366-.4377.9742-.9742.9742s-.9742-.4376-.9742-.9742zm.9742 12.4294c-3.6427 0-6.6077-2.965-6.6077-6.6077.0047-2.0896.993-4.0521 2.6685-5.304a.8657.8657 0 0 1 1.2142.1788.8657.8657 0 0 1-.1788 1.2143c-2.1602 1.6048-2.612 4.6592-1.0072 6.8194 1.6049 2.1603 4.6593 2.612 6.8195 1.0072 1.2378-.9177 1.9673-2.372 1.9673-3.9157a4.8972 4.8972 0 0 0-1.9861-3.925c-.386-.2824-.466-.8284-.1836-1.2143.2824-.386.8283-.466 1.2142-.1835 1.6895 1.2471 2.6826 3.2238 2.6873 5.3228 0 3.6474-2.965 6.6077-6.6077 6.6077z" />
+            </svg>
+            Spring Boot
+          </span>
+        </div>
+      }
+    </div>
+
+    <dl class="wrap stats" appReveal="320">
+      @for (s of c.hero.stats; track s.label) {
+        <div class="stat">
+          <dt>{{ s.label }}</dt>
+          <dd>{{ s.value ?? jobLength() }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <!-- Experiencia -->
+  <section id="experiencia" class="section wrap">
+    <header class="section__head" appReveal>
+      <span class="section__num">01</span>
+      <h2>{{ c.experience.title }}</h2>
+      <p class="section__intro">{{ c.experience.intro }}</p>
+    </header>
+
+    <article class="job" appReveal>
+      <header class="job__head">
+        <div>
+          <h3>{{ c.experience.role }}</h3>
+          <p class="job__company">{{ c.experience.company }}</p>
+        </div>
+        <p class="job__period">{{ c.experience.period }} · <strong>{{ jobLength() }}</strong></p>
+      </header>
+
+      <div class="job__grid">
+        <ol class="timeline">
+          @for (step of c.experience.timeline; track step.when) {
+            <li>
+              <span class="timeline__when">{{ step.when }}</span>
+              <span>{{ step.what }}</span>
+            </li>
+          }
+        </ol>
+
+        <div class="split">
+          <p class="label">{{ c.experience.splitTitle }}</p>
+          <div class="split__bar" role="img"
+               [attr.aria-label]="splitLabel()">
+            @for (s of c.experience.split; track s.label; let i = $index) {
+              <span [class]="'split__seg split__seg--' + i" [style.flex-basis.%]="s.share"></span>
+            }
+          </div>
+          <ul class="split__legend">
+            @for (s of c.experience.split; track s.label; let i = $index) {
+              <li><span [class]="'dot split__seg--' + i"></span>{{ s.label }} <strong>{{ s.share }}%</strong></li>
+            }
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <h3 class="sub" appReveal>{{ c.experience.featuresTitle }}</h3>
+    <ul class="features">
+      @for (f of c.experience.features; track f.title; let i = $index) {
+        <li class="feature" [appReveal]="i * 70">
+          <span class="feature__num">{{ pad(i + 1) }}</span>
+          <h4>{{ f.title }}</h4>
+          <p>{{ f.text }}</p>
+        </li>
+      }
+    </ul>
+
+    <h3 class="sub" appReveal>{{ c.experience.stackTitle }}</h3>
+    <div class="shelf" appReveal>
+      @for (g of c.experience.stack; track g.title; let gi = $index) {
+        <section class="pile" [class]="'pile--' + gi" [attr.aria-label]="g.title">
+          <ol class="pile__books">
+            @for (item of g.items; track item.name; let i = $index) {
+              @let ic = item.icon ? icons[item.icon] : null;
+              <li class="book" [style]="bookStyle(gi, i, item.weight, ic?.color)">
+                <span class="book__top" aria-hidden="true"></span>
+                <span class="book__end book__end--l" aria-hidden="true"></span>
+                <span class="book__end book__end--r" aria-hidden="true"></span>
+                <span class="book__spine">
+                  @if (ic) {
+                    <svg class="book__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="ic.path" /></svg>
+                  }
+                  <span class="book__title">{{ item.name }}</span>
+                </span>
+              </li>
+            }
+          </ol>
+          <p class="pile__label">{{ g.title }}<span aria-hidden="true">{{ pad(g.items.length) }}</span></p>
+        </section>
+      }
+    </div>
+  </section>
+
+  <!-- Proyectos -->
+  <section id="proyectos" class="section wrap">
+    <header class="section__head" appReveal>
+      <span class="section__num">02</span>
+      <h2>{{ c.projects.title }}</h2>
+      <p class="section__intro">{{ c.projects.intro }}</p>
+    </header>
+
+    <ol class="approach" [attr.aria-label]="c.projects.approachLabel">
+      @for (step of c.projects.approach; track step.title; let i = $index) {
+        <li class="approach__step" [appReveal]="i * 90">
+          <span class="approach__num">{{ pad(i + 1) }}</span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+
+    @for (p of c.projects.items; track p.id; let odd = $odd; let i = $index) {
+      <article class="project" [class.project--flip]="odd">
+        <div class="project__media" appReveal>
+          @if (p.mock) {
+            <app-shift-mock [labels]="c.projects.mock" />
+          } @else {
+            <figure class="shot">
+              <img [src]="p.shots[shotIndex(p.id)].src" [alt]="p.shots[shotIndex(p.id)].alt" loading="lazy" decoding="async" />
+            </figure>
+            @if (p.shots.length > 1) {
+              <div class="shot__thumbs">
+                @for (s of p.shots; track s.src; let j = $index) {
+                  <button type="button" [class.is-active]="j === shotIndex(p.id)" (click)="selectShot(p.id, j)"
+                          [attr.aria-label]="s.alt" [attr.aria-pressed]="j === shotIndex(p.id)">
+                    <img [src]="s.src" alt="" loading="lazy" />
+                  </button>
+                }
+              </div>
+            }
+          }
+        </div>
+
+        <div class="project__body" appReveal="100">
+          <p class="project__meta"><span class="project__num">{{ pad(i + 1) }}</span><span class="kicker">{{ p.tagline }}</span></p>
+          <h3>{{ p.name }}</h3>
+          <p class="label label--problem">{{ c.projects.problemLabel }}</p>
+          <p class="story">{{ p.story }}</p>
+          <p class="label">{{ c.projects.whatLabel }}</p>
+          <p>{{ p.summary }}</p>
+          <p class="label">{{ c.projects.learnedLabel }}</p>
+          <p class="learned">{{ p.learned }}</p>
+          <p class="label">{{ c.projects.highlightsLabel }}</p>
+          <ul class="checks">
+            @for (h of p.highlights; track h) {
+              <li>{{ h }}</li>
+            }
+          </ul>
+          <ul class="tags">
+            @for (s of p.stack; track s) {
+              <li>{{ s }}</li>
+            }
+          </ul>
+          @if (p.note) {
+            <p class="note">{{ p.note }}</p>
+          }
+          @if (p.links.length) {
+            <div class="project__links">
+              @for (l of p.links; track l.href; let first = $first) {
+                @if (l.href.startsWith('#')) {
+                  <a class="btn" [class.btn--primary]="first" [href]="l.href">{{ l.label }}</a>
+                } @else {
+                  <a class="btn" [class.btn--primary]="first" [href]="l.href" target="_blank" rel="noopener">{{ l.label }} ↗</a>
+                }
+              }
+            </div>
+          }
+        </div>
+      </article>
+    }
+
+    <h3 class="sub" appReveal>{{ c.projects.otherTitle }}</h3>
+    <ul class="other">
+      @for (o of c.projects.other; track o.name; let i = $index) {
+        <li [appReveal]="i * 70">
+          <a class="other__card" [href]="o.href" target="_blank" rel="noopener">
+            <span class="other__name">{{ o.name }} <span class="other__arrow" aria-hidden="true">↗</span></span>
+            <span class="other__text">{{ o.summary }}</span>
+            <span class="tags tags--small">
+              @for (s of o.stack; track s) {
+                <span>{{ s }}</span>
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Contacto -->
+  <section id="contacto" class="section wrap">
+    <div class="contact" appReveal>
+      <span class="section__num">03</span>
+      <h2>{{ c.contact.title }}</h2>
+      <p class="lead">{{ c.contact.text }}</p>
+      <div class="hero__cta">
+        @for (l of contactLinks; track l.label) {
+          @if (l.href.startsWith('mailto:')) {
+            <button class="btn btn--contact" type="button" [class.is-done]="emailCopied()" (click)="copyEmail(l.href)"
+                    [title]="c.contact.copyHint">
+              <span aria-live="polite">{{ emailCopied() ? c.contact.copied : l.label }}</span>
+            </button>
+          } @else {
+            <a class="btn btn--contact" [href]="l.href" target="_blank" rel="noopener">{{ l.label }}</a>
+          }
+        }
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer wrap">
+  <p>© {{ year }} Rebeca Insua · {{ c.contact.footer }}</p>
+</footer>

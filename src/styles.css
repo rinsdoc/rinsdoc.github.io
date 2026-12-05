@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f3ee;
+  --surface: #ffffff;
+  --surface-2: #f1ede6;
+  --ink: #1d1b19;
+  --muted: #6b655d;
+  --line: #e2dcd2;
+  --accent: #0f6e66;
+  --accent-ink: #0b544e;
+  --accent-soft: #d9ece9;
+  --danger: #c2412d;
+  --warn: #d48a1c;
+  --shadow: 0 1px 2px rgb(29 27 25 / 6%), 0 12px 32px -12px rgb(29 27 25 / 18%);
+  --radius: 16px;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151413;
+  --surface: #1e1c1a;
+  --surface-2: #262320;
+  --ink: #efebe5;
+  --muted: #a49d93;
+  --line: #36322d;
+  --accent: #5cc2b6;
+  --accent-ink: #8fd9cf;
+  --accent-soft: #1d3633;
+  --danger: #ef7a65;
+  --warn: #f0b15a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 40px -16px rgb(0 0 0 / 60%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #151413;
+    --surface: #1e1c1a;
+    --surface-2: #262320;
+    --ink: #efebe5;
+    --muted: #a49d93;
+    --line: #36322d;
+    --accent: #5cc2b6;
+    --accent-ink: #8fd9cf;
+    --accent-soft: #1d3633;
+    --danger: #ef7a65;
+    --warn: #f0b15a;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 40px -16px rgb(0 0 0 / 60%);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5 { line-height: 1.2; margin: 0; }
+h1, h2 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; }
+
+a { color: var(--accent-ink); }
+img { max-width: 100%; display: block; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Aparición al hacer scroll (ver Reveal). Solo con JS, para no ocultar el HTML prerenderizado. */
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.js .reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal { opacity: 1; transform: none; }
+}
+
+::selection { background: var(--accent-soft); color: var(--accent-ink); }
