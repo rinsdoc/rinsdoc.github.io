@@ -1,0 +1,56 @@
+@let t = p();
+
+<header class="top">
+  <div class="wrap top__inner">
+    <a class="top__back" [href]="home() + '#proyectos'"
+      ><span aria-hidden="true">←</span> {{ t.back }}</a
+    >
+    <div class="top__tools">
+      <a class="pill" [href]="otherHref()" [attr.hreflang]="otherLang()">{{ c().nav.otherLang }}</a>
+      <app-theme-toggle [label]="c().nav.theme" />
+    </div>
+  </div>
+</header>
+
+<main class="wrap page">
+  <header class="intro" appReveal>
+    <p class="kicker">{{ t.kicker }}</p>
+    <h1>{{ t.title }}</h1>
+    <p class="lead">{{ t.intro }}</p>
+  </header>
+
+  <section class="why" appReveal>
+    <h2>{{ t.whyTitle }}</h2>
+    <ul>
+      @for (w of t.why; track w) {
+        <li>{{ w }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="code">
+    <header appReveal>
+      <h2>{{ t.codeTitle }}</h2>
+      <p class="muted">{{ t.codeIntro }}</p>
+    </header>
+    @for (s of t.snippets; track s.file; let i = $index) {
+      <article class="snippet" appReveal>
+        <div class="snippet__text">
+          <span class="snippet__num">{{ pad(i + 1) }}</span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </div>
+        <figure class="snippet__code">
+          <figcaption>{{ s.file }}</figcaption>
+          <pre tabindex="0"><code>{{ s.code }}</code></pre>
+        </figure>
+      </article>
+    }
+  </section>
+
+  <section class="access" appReveal>
+    <h2>{{ t.accessTitle }}</h2>
+    <p>{{ t.accessText }}</p>
+    <a class="btn" [href]="home() + '#contacto'">{{ t.accessCta }}</a>
+  </section>
+</main>

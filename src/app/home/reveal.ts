@@ -10,7 +10,10 @@ import { afterNextRender, Directive, ElementRef, inject, input, OnDestroy } from
   host: { class: 'reveal', '[style.--reveal-delay]': 'delay() + "ms"' },
 })
 export class Reveal implements OnDestroy {
-  readonly delay = input(0, { alias: 'appReveal', transform: (v: number | string) => Number(v) || 0 });
+  readonly delay = input(0, {
+    alias: 'appReveal',
+    transform: (v: number | string) => Number(v) || 0,
+  });
 
   readonly #el = inject(ElementRef<HTMLElement>);
   #observer?: IntersectionObserver;

@@ -1,0 +1,139 @@
+.wrap {
+  width: min(72rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in oklab, var(--bg) 85%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.top__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4rem;
+}
+.top__back {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.top__back:hover {
+  color: var(--accent-ink);
+}
+.top__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.page {
+  padding: 4rem 0 5rem;
+}
+.intro h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  margin: 0.5rem 0 1rem;
+}
+.lead {
+  max-width: 44rem;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+.muted {
+  max-width: 44rem;
+  color: var(--muted);
+}
+h2 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  margin-bottom: 1rem;
+}
+
+.why {
+  margin-top: 3rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+}
+.why ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.code {
+  margin-top: 4rem;
+}
+.snippet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+  padding: 2rem 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 860px) {
+  .snippet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.snippet__num {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 600;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent);
+}
+.snippet__text h3 {
+  font-size: 1.2rem;
+  margin: 0.5rem 0;
+}
+.snippet__text p {
+  margin: 0;
+  color: var(--muted);
+}
+.snippet__code {
+  margin: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  /* El código siempre en oscuro, también con el tema claro. */
+  background: #1b1a18;
+  color: #e8e3db;
+}
+.snippet__code figcaption {
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid #36322d;
+  color: #a49d93;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+}
+.snippet__code pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.access {
+  margin-top: 3rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.access p {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+}

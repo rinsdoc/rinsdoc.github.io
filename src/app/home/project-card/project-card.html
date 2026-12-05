@@ -1,0 +1,96 @@
+@let p = project();
+@let c = labels();
+
+<div class="project__media" appReveal>
+  @if (current(); as s) {
+    <figure class="shot">
+      <img [ngSrc]="s.src" [alt]="s.alt" fill />
+    </figure>
+  }
+  @if (p.shots.length > 1) {
+    <div class="shot__thumbs">
+      @for (s of p.shots; track s.src; let j = $index) {
+        <button
+          type="button"
+          [class.is-active]="j === shot()"
+          (click)="shot.set(j)"
+          [attr.aria-label]="s.alt"
+          [attr.aria-pressed]="j === shot()"
+        >
+          <img [ngSrc]="s.src" alt="" fill />
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<div class="project__body" appReveal="100">
+  <p class="project__meta">
+    <span class="project__num">{{ pad(index() + 1) }}</span><span class="kicker">{{
+      p.tagline
+    }}</span>
+  </p>
+  <h3>{{ p.name }}</h3>
+  @let n = stars();
+  @if (n || p.users) {
+    <p class="proof">
+      @if (n) {
+        <a
+          class="proof__item"
+          [href]="'https://github.com/' + p.starsRepo"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="proof__icon" aria-hidden="true">★</span>{{ n }}
+          {{ n === 1 ? c.stars[0] : c.stars[1] }}
+        </a>
+      }
+      @if (p.users) {
+        <span class="proof__item"
+          ><span class="proof__icon" aria-hidden="true">●</span>{{ p.users }}</span
+        >
+      }
+    </p>
+  }
+  <p class="label label--problem">{{ c.problemLabel }}</p>
+  <p class="story">{{ p.story }}</p>
+  <p class="label">{{ c.whatLabel }}</p>
+  <p>{{ p.summary }}</p>
+  @if (p.quote; as q) {
+    <figure class="quote">
+      <blockquote>{{ q.text }}</blockquote>
+      <figcaption>{{ q.author }}</figcaption>
+    </figure>
+  }
+  <p class="label">{{ c.learnedLabel }}</p>
+  <p class="learned">{{ p.learned }}</p>
+  <p class="label">{{ c.highlightsLabel }}</p>
+  <ul class="checks">
+    @for (h of p.highlights; track h) {
+      <li>{{ h }}</li>
+    }
+  </ul>
+  <ul class="tags">
+    @for (s of p.stack; track s) {
+      <li>{{ s }}</li>
+    }
+  </ul>
+  @if (p.note) {
+    <p class="note">{{ p.note }}</p>
+  }
+  @if (p.links.length) {
+    <div class="project__links">
+      @for (l of p.links; track l.href; let first = $first) {
+        @if (l.href.startsWith('#')) {
+          <a class="btn" [class.btn--ghost]="!first" [href]="home() + l.href">{{ l.label }}</a>
+        } @else if (l.href.startsWith('/')) {
+          <a class="btn" [class.btn--ghost]="!first" [href]="l.href">{{ l.label }}</a>
+        } @else {
+          <a class="btn" [class.btn--ghost]="!first" [href]="l.href" target="_blank" rel="noopener">
+            {{ l.label }}
+          </a>
+        }
+      }
+    </div>
+  }
+</div>

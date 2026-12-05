@@ -1,45 +1,60 @@
-import { DOCUMENT } from '@angular/common';
-import { afterNextRender, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
-import { CONTACT_LINKS, CONTENT, jobLength, Lang, PHOTO } from '../content/content';
-import { STACK_ICONS } from '../content/stack-icons';
+import {
+  CONTACT_LINKS,
+  CONTENT,
+  CV_URL,
+  jobLength,
+  Lang,
+  LANG_PATH,
+  PHOTO,
+  SITE_REPO,
+} from '../content/content';
+import { Seo } from '../seo';
+import { pad } from './pad';
+import { ProjectCard } from './project-card/project-card';
 import { Reveal } from './reveal';
-import { ShiftMock } from './shift-mock';
+import { StackShelf } from './stack-shelf/stack-shelf';
+import { ThemeToggle } from './theme-toggle/theme-toggle';
 
-const SECTIONS = ['experiencia', 'proyectos', 'contacto'] as const;
-
-/** Pseudoaleatorio estable en [0, 1) a partir de una semilla. */
-const rand = (seed: number) => ((Math.sin(seed * 12.9898) * 43758.5453) % 1 + 1) % 1;
-
-/** Telas clásicas de encuadernación, para los libros sin color de marca. */
-const CLOTHS = ['#7b2d2d', '#2c4a6e', '#2f5d3f', '#8a6a2c', '#5a3866', '#2f5c5c', '#6e4630', '#3a3a3a'];
+// «esta-web» no está en el menú, pero se vigila para que no se quede marcada la sección anterior.
+const SECTIONS = ['experiencia', 'proyectos', 'esta-web', 'contacto'] as const;
 
 @Component({
   selector: 'app-home',
-  imports: [ShiftMock, Reveal],
+  imports: [NgOptimizedImage, ProjectCard, Reveal, StackShelf, ThemeToggle],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   readonly #doc = inject(DOCUMENT);
-  readonly #title = inject(Title);
-  readonly #meta = inject(Meta);
 
   protected readonly lang = toSignal(
-    inject(ActivatedRoute).data.pipe(map((d) => (d['lang'] as Lang) ?? 'es')),
+    inject(ActivatedRoute).data.pipe(map((d) => (d['lang'] as Lang | undefined) ?? 'es')),
     { initialValue: 'es' as Lang },
   );
   protected readonly t = computed(() => CONTENT[this.lang()]);
+  /** Ruta de la página actual: los enlaces #ancla la llevan delante para no saltar al otro idioma. */
+  protected readonly home = computed(() => LANG_PATH[this.lang()]);
   protected readonly contactLinks = CONTACT_LINKS;
   protected readonly photo = PHOTO;
-  protected readonly icons = STACK_ICONS;
+  protected readonly siteRepo = SITE_REPO;
+  /** Enlace al CV del idioma actual, o null mientras no haya PDF. */
+  protected readonly cv = computed(() => CV_URL?.[this.lang()] ?? null);
   protected readonly jobLength = computed(() => jobLength(this.lang()));
   protected readonly year = new Date().getFullYear();
-  /** Índice de la captura activa por proyecto. */
-  protected readonly activeShot = signal<Record<string, number>>({});
+  protected readonly pad = pad;
   /** Email recién copiado: cambia el texto del botón durante unos segundos. */
   protected readonly emailCopied = signal(false);
   #copiedTimer?: ReturnType<typeof setTimeout>;
@@ -48,98 +63,104 @@ export class Home {
 
   /** Texto accesible de la barra de reparto. */
   protected readonly splitLabel = computed(() =>
-    this.t().experience.split.map((s) => `${s.label} ${s.share}%`).join(', '),
+    this.t()
+      .experience.split.map((s) => `${s.label} ${s.share}%`)
+      .join(', '),
   );
 
-  /** Título partido en [antes, resaltado, después]. */
-  protected readonly titleParts = computed(() => {
-    const { title, highlight } = this.t().hero;
-    const i = title.indexOf(highlight);
-    return i < 0 ? [title, '', ''] : [title.slice(0, i), highlight, title.slice(i + highlight.length)];
-  });
-
   constructor() {
-    effect(() => {
-      const t = this.t();
-      this.#doc.documentElement.lang = this.lang();
-      this.#title.setTitle(t.meta.title);
-      this.#meta.updateTag({ name: 'description', content: t.meta.description });
-      this.#meta.updateTag({ property: 'og:title', content: t.meta.title });
-      this.#meta.updateTag({ property: 'og:description', content: t.meta.description });
-    });
+    const seo = inject(Seo);
+    effect(() => seo.update(this.lang(), this.t().meta, LANG_PATH));
 
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            if (e.isIntersecting) this.activeSection.set(e.target.id);
-          }
-        },
-        { rootMargin: '-45% 0px -50% 0px' },
+      const win = this.#doc.defaultView;
+      if (!win) return;
+      const sections = SECTIONS.map((id) => this.#doc.getElementById(id)).filter(
+        (el): el is HTMLElement => !!el,
       );
-      for (const id of SECTIONS) {
-        const el = this.#doc.getElementById(id);
-        if (el) observer.observe(el);
-      }
-      destroyRef.onDestroy(() => observer.disconnect());
+
+      /** Destino de un salto por ancla: se mantiene marcado mientras dura el scroll suave. */
+      let target: string | null = null;
+      let frame = 0;
+      let settle: ReturnType<typeof setTimeout> | undefined;
+
+      // Activa la última sección cuyo inicio ya pasó el 40 % de la pantalla; ninguna en el hero
+      // y la última al llegar al final, aunque sea demasiado corta para alcanzar esa línea.
+      const compute = (): string | null => {
+        const root = this.#doc.documentElement;
+        if (win.scrollY + win.innerHeight >= root.scrollHeight - 2)
+          return sections.at(-1)?.id ?? null;
+        const line = win.innerHeight * 0.4;
+        let current: string | null = null;
+        for (const el of sections) {
+          if (el.getBoundingClientRect().top <= line) current = el.id;
+        }
+        return current;
+      };
+      const update = () => {
+        frame = 0;
+        this.activeSection.set(target ?? compute());
+      };
+      const release = (ms: number) => {
+        clearTimeout(settle);
+        settle = setTimeout(() => {
+          target = null;
+          update();
+        }, ms);
+      };
+      const hasScrollEnd = 'onscrollend' in win;
+      const onScroll = () => {
+        if (!frame) frame = win.requestAnimationFrame(update);
+        if (!target) return;
+        // El salto ya está en marcha: se suelta al terminar (scrollend o, sin él, tras una pausa).
+        if (hasScrollEnd) clearTimeout(settle);
+        else release(250);
+      };
+      const onScrollEnd = () => {
+        if (target) release(0);
+      };
+      const onHash = () => {
+        const id = decodeURIComponent(win.location.hash.slice(1));
+        target = sections.some((el) => el.id === id) ? id : null;
+        update();
+        // El scroll suave puede tardar en arrancar; si no llega a moverse, se suelta igualmente.
+        if (target) release(1500);
+      };
+      // Volver a pulsar el ancla que ya está en la URL no lanza hashchange, pero sí hace scroll.
+      const onClick = (e: MouseEvent) => {
+        const a = (e.target as Element | null)?.closest?.('a[href*="#"]');
+        if (!(a instanceof HTMLAnchorElement) || !a.hash) return;
+        const samePage = a.pathname === win.location.pathname && a.origin === win.location.origin;
+        if (samePage && a.hash === win.location.hash) onHash();
+      };
+
+      win.addEventListener('scroll', onScroll, { passive: true });
+      win.addEventListener('resize', onScroll, { passive: true });
+      win.addEventListener('scrollend', onScrollEnd);
+      win.addEventListener('hashchange', onHash);
+      this.#doc.addEventListener('click', onClick);
+      update();
+      destroyRef.onDestroy(() => {
+        win.removeEventListener('scroll', onScroll);
+        win.removeEventListener('scrollend', onScrollEnd);
+        win.removeEventListener('resize', onScroll);
+        win.removeEventListener('hashchange', onHash);
+        this.#doc.removeEventListener('click', onClick);
+        win.cancelAnimationFrame(frame);
+        clearTimeout(settle);
+      });
     });
-  }
-
-  protected shotIndex(id: string): number {
-    return this.activeShot()[id] ?? 0;
-  }
-
-  protected selectShot(id: string, i: number): void {
-    this.activeShot.update((s) => ({ ...s, [id]: i }));
-  }
-
-  /**
-   * Variables de cada libro: grosor por importancia y un desorden
-   * pseudoaleatorio pero estable (largo, fondo, desplazamiento, giro) para que la pila parezca real.
-   */
-  protected bookStyle(pile: number, i: number, weight: number, color?: string | null): Record<string, string | number> {
-    const a = rand(pile * 31 + i + 1);
-    const b = rand(pile * 17 + i * 7 + 3);
-    const turn = this.bookTurn(pile, i);
-    const yaw = turn ? (turn === 'left' ? 1 : -1) * (12 + rand(pile * 7 + i * 13 + 5) * 12) : 0;
-    const style: Record<string, string | number> = {
-      '--w': weight,
-      '--i': i,
-      '--p': pile,
-      // Cómo cae: algo ladeado y girado, y se endereza al tocar la pila
-      '--drop-tilt': `${(rand(pile * 61 + i * 17 + 19) - 0.5) * 9}deg`,
-      '--drop-yaw': `${(rand(pile * 43 + i * 23 + 29) - 0.5) * 36}deg`,
-      '--len': `${(turn ? 76 : 84) + a * 16}%`,
-      '--d': `${8 + rand(pile * 23 + i * 5 + 11) * 2.5}rem`,
-      '--shift': `${(b - 0.5) * 1.4}rem`,
-      '--tilt': `${!turn && b > 0.8 ? (a - 0.5) * 2.4 : 0}deg`,
-      '--yaw': `${yaw}deg`,
-      // Cada tela sale un poco más clara u oscura, para que no haya dos lomos idénticos
-      '--lj': ((rand(pile * 41 + i * 3 + 13) - 0.5) * 0.08).toFixed(3),
-    };
-    if (color) style['--brand'] = color;
-    else style['--cloth'] = CLOTHS[Math.floor(rand(pile * 19 + i * 29 + 2) * CLOTHS.length)];
-    return style;
-  }
-
-  /**
-   * Algunos libros están girados sobre el eje vertical, así que se ve su canto
-   * (el bloque de páginas). Devuelve el lado que asoma, o null si se ve solo el lomo.
-   */
-  protected bookTurn(pile: number, i: number): 'left' | 'right' | null {
-    // El de abajo siempre recto: es la base de la pila
-    if (i === 0) return null;
-    const c = rand(pile * 53 + i * 11 + 7);
-    if (c < 0.16) return 'left';
-    if (c < 0.32) return 'right';
-    return null;
   }
 
   /** Copia el email al portapapeles; si no se puede, abre el cliente de correo. */
   protected async copyEmail(href: string): Promise<void> {
     const email = href.replace(/^mailto:/, '');
-    const copied = await navigator.clipboard?.writeText(email).then(() => true, () => false) || this.#legacyCopy(email);
+    const copied =
+      (await navigator.clipboard?.writeText(email).then(
+        () => true,
+        () => false,
+      )) || this.#legacyCopy(email);
     if (!copied) {
       this.#doc.location.href = href;
       return;
@@ -164,17 +185,5 @@ export class Home {
     } finally {
       area.remove();
     }
-  }
-
-  protected pad(n: number): string {
-    return String(n).padStart(2, '0');
-  }
-
-  protected toggleTheme(): void {
-    const root = this.#doc.documentElement;
-    const current = root.dataset['theme'] ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    const next = current === 'dark' ? 'light' : 'dark';
-    root.dataset['theme'] = next;
-    localStorage.setItem('theme', next);
   }
 }

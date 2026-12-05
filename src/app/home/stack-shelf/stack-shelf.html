@@ -1,0 +1,27 @@
+<div class="shelf" appReveal>
+  @for (g of stack(); track g.title; let gi = $index) {
+    <section class="pile" [class]="'pile--' + gi" [attr.aria-label]="g.title">
+      <ol class="pile__books">
+        @for (item of g.items; track item.name; let i = $index) {
+          @let ic = item.icon ? icons[item.icon] : null;
+          <li class="book" [style]="bookStyle(gi, i, item.weight, ic?.color)">
+            <span class="book__top" aria-hidden="true"></span>
+            <span class="book__end book__end--l" aria-hidden="true"></span>
+            <span class="book__end book__end--r" aria-hidden="true"></span>
+            <span class="book__spine">
+              @if (ic) {
+                <svg class="book__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path [attr.d]="ic.path" />
+                </svg>
+              }
+              <span class="book__title">{{ item.name }}</span>
+            </span>
+          </li>
+        }
+      </ol>
+      <p class="pile__label">
+        {{ g.title }}<span aria-hidden="true">{{ pad(g.items.length) }}</span>
+      </p>
+    </section>
+  }
+</div>
