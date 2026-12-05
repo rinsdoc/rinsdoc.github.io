@@ -45,3 +45,5 @@ Thumbs.db
 
 # Configuración local de Claude Code
 /.claude/
+cv/cv-en.html
+cv/cv-es.html
