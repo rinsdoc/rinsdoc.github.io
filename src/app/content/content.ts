@@ -1041,6 +1041,6 @@ export const SITE_REPO = `${GH}/rinsdoc.github.io`;
  * al ponerlo aparece «Descargar CV» en el hero y en contacto.
  */
 export const CV_URL: Record<Lang, string> | null = {
-  es: 'cv/rebeca-insua-es.pdf',
-  en: 'cv/rebeca-insua-en.pdf',
+  es: 'cv/CV Rebeca Insua Docampo.pdf',
+  en: 'cv/CV EN Rebeca Insua Docampo.pdf',
 };
