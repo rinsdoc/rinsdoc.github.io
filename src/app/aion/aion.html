@@ -41,8 +41,12 @@
           <p>{{ s.text }}</p>
         </div>
         <figure class="snippet__code">
-          <figcaption>{{ s.file }}</figcaption>
-          <pre tabindex="0"><code>{{ s.code }}</code></pre>
+          <figcaption [id]="'codigo-' + i">{{ s.file }}</figcaption>
+          <pre
+            tabindex="0"
+            role="region"
+            [attr.aria-labelledby]="'codigo-' + i"
+          ><code>{{ s.code }}</code></pre>
         </figure>
       </article>
     }
