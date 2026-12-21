@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://rinsdoc.github.io/sitemap.xml
+Sitemap: https://rinsdoc.github.io/storygraph_to_goodreads/sitemap.xml
