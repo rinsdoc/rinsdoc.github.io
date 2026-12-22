@@ -33,15 +33,15 @@
 </header>
 
 <main id="main">
-  <!-- Hero -->
+  <!-- Hero: sin appReveal, que lo ocultaría hasta cargar el JS y retrasaría el LCP -->
   <section class="hero">
     <div class="hero__bg" aria-hidden="true"></div>
     <div class="wrap hero__inner" [class.hero--photo]="photo">
       <div class="hero__text">
-        <p class="kicker hero__kicker" appReveal>{{ c.hero.kicker }}</p>
-        <h1 appReveal="80">{{ c.hero.title }}</h1>
-        <p class="lead" appReveal="160">{{ c.hero.lead }}</p>
-        <div class="hero__cta" appReveal="240">
+        <p class="kicker hero__kicker">{{ c.hero.kicker }}</p>
+        <h1>{{ c.hero.title }}</h1>
+        <p class="lead">{{ c.hero.lead }}</p>
+        <div class="hero__cta">
           <a class="btn" [href]="home() + '#proyectos'">{{ c.hero.projects }}</a>
           <a class="btn btn--ghost" [href]="home() + '#contacto'">{{ c.hero.contact }}</a>
           @if (cv(); as cvHref) {
@@ -50,8 +50,16 @@
         </div>
       </div>
       @if (photo) {
-        <div class="hero__photo" appReveal="120">
-          <img [ngSrc]="photo" alt="Rebeca Insua Docampo" width="512" height="512" priority />
+        <div class="hero__photo">
+          <img
+            [ngSrc]="photo"
+            ngSrcset="192w, 384w, 512w"
+            sizes="(max-width: 760px) 9rem, clamp(12rem, 24vw, 17rem)"
+            alt="Rebeca Insua Docampo"
+            width="512"
+            height="512"
+            priority
+          />
           <span class="hero__chip hero__chip--a" aria-hidden="true">
             <svg class="hero__chip-logo" viewBox="0 0 24 24" focusable="false">
               <defs>
@@ -84,7 +92,7 @@
       }
     </div>
 
-    <dl class="wrap stats" appReveal="320">
+    <dl class="wrap stats">
       @for (s of c.hero.stats; track s.label) {
         <div class="stat">
           <dt>{{ s.label }}</dt>

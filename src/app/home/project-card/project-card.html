@@ -4,7 +4,13 @@
 <div class="project__media" appReveal>
   @if (current(); as s) {
     <figure class="shot">
-      <img [ngSrc]="s.src" [alt]="s.alt" fill />
+      <img
+        [ngSrc]="s.src"
+        ngSrcset="384w, 640w, 1024w, 1280w"
+        sizes="(max-width: 860px) calc(100vw - 2.5rem), min(53vw, 37rem)"
+        [alt]="s.alt"
+        fill
+      />
     </figure>
   }
   @if (p.shots.length > 1) {
@@ -17,7 +23,7 @@
           [attr.aria-label]="s.alt"
           [attr.aria-pressed]="j === shot()"
         >
-          <img [ngSrc]="s.src" alt="" fill />
+          <img [ngSrc]="s.src" ngSrcset="192w, 384w" sizes="5.5rem" alt="" fill />
         </button>
       }
     </div>

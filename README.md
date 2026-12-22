@@ -14,7 +14,7 @@ pnpm format        # Prettier (pnpm format:check solo comprueba)
 
 ## Contenido
 
-Todo el texto está en `src/app/content/content.ts`, con un bloque por idioma. Las capturas van en `public/img/`, en WebP.
+Todo el texto está en `src/app/content/content.ts`, con un bloque por idioma. Las capturas van en `public/img/`, en WebP y con al menos 1280 px de ancho: el build genera de cada una las versiones reducidas (`scripts/postbuild.mjs`).
 
 La imagen para compartir (`public/og.png`, 1200×630), `robots.txt` y `sitemap.xml` también están en `public/`.
 

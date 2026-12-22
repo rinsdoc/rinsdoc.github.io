@@ -1,13 +1,15 @@
 import { Routes } from '@angular/router';
-import { Aion } from './aion/aion';
-import { Home } from './home/home';
-import { NotFound } from './not-found/not-found';
+
+// Cada página va en su propio fichero, para no descargar el código de las demás.
+const home = () => import('./home/home').then((m) => m.Home);
+const aion = () => import('./aion/aion').then((m) => m.Aion);
+const notFound = () => import('./not-found/not-found').then((m) => m.NotFound);
 
 export const routes: Routes = [
-  { path: '', component: Home, data: { lang: 'es' } },
-  { path: 'en', component: Home, data: { lang: 'en' } },
-  { path: 'proyectos/aion', component: Aion, data: { lang: 'es' } },
-  { path: 'en/projects/aion', component: Aion, data: { lang: 'en' } },
-  { path: '404', component: NotFound },
-  { path: '**', component: NotFound },
+  { path: '', loadComponent: home, data: { lang: 'es' } },
+  { path: 'en', loadComponent: home, data: { lang: 'en' } },
+  { path: 'proyectos/aion', loadComponent: aion, data: { lang: 'es' } },
+  { path: 'en/projects/aion', loadComponent: aion, data: { lang: 'en' } },
+  { path: '404', loadComponent: notFound },
+  { path: '**', loadComponent: notFound },
 ];
