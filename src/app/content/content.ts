@@ -163,6 +163,8 @@ export interface Content {
     featuresTitle: string;
     features: Feature[];
     stackTitle: string;
+    /** Cómo se lee la estantería. */
+    shelfHint: string;
     stack: StackGroup[];
   };
   ai: {
@@ -193,6 +195,8 @@ export interface Content {
     repo: string;
   };
   contact: {
+    /** Cierre de la página, antes del título. */
+    intro: string;
     title: string;
     text: string;
     facts: Fact[];
@@ -367,6 +371,7 @@ export const CONTENT: Record<Lang, Content> = {
         },
       ],
       stackTitle: 'Stack en el trabajo',
+      shelfHint: 'Cada libro es una tecnología: cuanto más gordo, más la uso.',
       stack: [
         {
           title: 'Frontend',
@@ -593,6 +598,7 @@ export const CONTENT: Record<Lang, Content> = {
       repo: 'Ver el código de esta web',
     },
     contact: {
+      intro: 'Y eso es más o menos todo. Si te queda alguna duda, pregúntame.',
       title: '¿Hablamos?',
       text: 'Busco puestos de frontend, o fullstack donde el frontend tenga un peso real.',
       facts: [
@@ -754,6 +760,7 @@ export const CONTENT: Record<Lang, Content> = {
         },
       ],
       stackTitle: 'Stack at work',
+      shelfHint: 'Each book is a technology: the thicker it is, the more I use it.',
       stack: [
         {
           title: 'Frontend',
@@ -980,6 +987,7 @@ export const CONTENT: Record<Lang, Content> = {
       repo: 'See this site’s code',
     },
     contact: {
+      intro: 'And that’s more or less it. If you’re left wondering about anything, just ask.',
       title: 'Let’s talk',
       text: 'I’m looking for frontend roles, or fullstack roles where the frontend carries real weight.',
       facts: [

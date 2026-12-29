@@ -1,6 +1,19 @@
 :host {
   display: block;
 }
+/*
+ * Son la pieza más cara de maquetar y quedan lejos de la primera pantalla: hasta acercarse no se
+ * calculan, con su altura ya reservada. Al llegar se quita, porque recortaría los libros que caen.
+ */
+:host(:not(.is-near)) {
+  content-visibility: auto;
+  contain-intrinsic-height: 619px;
+}
+@media (max-width: 860px) {
+  :host(:not(.is-near)) {
+    contain-intrinsic-height: 1351px;
+  }
+}
 
 /* Stack: tres pilas de libros en 3D sobre una balda */
 .shelf {
@@ -15,7 +28,7 @@
   grid-template-columns: repeat(3, 1fr);
   align-items: end;
   gap: var(--gap);
-  padding: 2rem clamp(1rem, 3vw, 2.5rem) 0;
+  padding: 3.5rem clamp(1rem, 3vw, 2.5rem) 0;
 }
 /* La balda: canto frontal, con un filo de luz arriba */
 .shelf::before,
@@ -52,7 +65,7 @@
   background: linear-gradient(
     to top,
     color-mix(in oklab, var(--wood) 80%, white),
-    color-mix(in oklab, var(--wood) 45%, var(--bg))
+    color-mix(in oklab, var(--wood) 45%, var(--wall, var(--bg)))
   );
   clip-path: polygon(0 100%, 100% 100%, calc(100% - 1.4rem) 0, 1.4rem 0);
 }
@@ -83,7 +96,7 @@
 @media (max-width: 860px) {
   .shelf {
     grid-template-columns: 1fr;
-    padding-inline: 0;
+    padding: 0;
   }
   .shelf::before,
   .shelf::after {
@@ -129,7 +142,7 @@
 }
 .pile__label span {
   font-family: var(--font-serif);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -140,12 +153,14 @@
  */
 .book {
   /* Color de marca, o una tela clásica si no tiene; teñido con el acento para que la pila case con la web */
-  --c: color-mix(in oklab, var(--brand, var(--cloth, var(--muted))) 80%, var(--accent));
+  --c: color-mix(in oklab, var(--brand, var(--cloth, var(--muted))) 90%, var(--accent));
   --spine: color-mix(in oklab, color-mix(in oklab, var(--c) 55%, var(--muted)) 62%, #1c1511);
   --cover: color-mix(in oklab, var(--spine) 88%, white);
   --cover-edge: color-mix(in oklab, var(--spine) 80%, black);
   /* Estampado dorado de títulos, iconos y bandas */
   --foil: #ecd8a2;
+}
+.book {
   position: relative;
   width: var(--len);
   height: calc(1.3rem + var(--w) * 0.62rem);
@@ -155,30 +170,34 @@
   /* Gira sobre su centro real, no sobre el lomo; y se ladea y aplasta desde su base */
   transform-origin: 50% 100% calc(var(--d) / -2);
   transform: rotateY(var(--yaw));
-  cursor: default;
 }
 /*
- * Tela de verdad: el tono de la marca, pero con la luminosidad y la saturación
- * de un libro encuadernado y viejo. Saturación baja a propósito: la pila acompaña
- * al acento de la web en vez de competir con él. Algo más apagada de noche.
+ * El tono de la marca con la luminosidad y la saturación de un tinte de encuadernar:
+ * se distinguen unos de otros sin llegar al color plano del logo. Algo más apagados de noche.
  */
 @supports (color: oklch(from red l c h)) and (color: light-dark(red, red)) {
   .book {
     --spine: light-dark(
-      oklch(from var(--c) calc(0.47 + var(--lj, 0)) min(c, 0.06) h),
-      oklch(from var(--c) calc(0.4 + var(--lj, 0)) min(c, 0.05) h)
+      oklch(from var(--c) calc(0.47 + var(--lj, 0)) min(c, 0.1) h),
+      oklch(from var(--c) calc(0.4 + var(--lj, 0)) min(c, 0.085) h)
     );
     --cover: oklch(from var(--spine) calc(l + 0.07) c h);
     --cover-edge: oklch(from var(--spine) calc(l - 0.08) c h);
     --foil: light-dark(#f3e2b3, #e6cf96);
   }
 }
-.book > * {
+.book__body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100% calc(var(--d) / -2);
+}
+.book__body > * {
   position: absolute;
 }
 
 /* Sombra de contacto: un plano bajo el libro que oscurece lo que asoma del de abajo */
-.book::before {
+.book__body::before {
   content: '';
   position: absolute;
   left: 0;
@@ -195,6 +214,7 @@
 /* Lomo de tapa dura: abombado, con brillo arriba, sombra en los bordes y textura de tela */
 .book__spine {
   inset: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -220,23 +240,84 @@
     ),
     repeating-linear-gradient(45deg, rgb(255 255 255 / 3%) 0 1px, transparent 1px 3px), var(--spine);
 }
-/* Bandas del lomo, como en los libros encuadernados */
+/* Filetes dorados en los extremos del lomo */
 .book__spine::before,
 .book__spine::after {
   content: '';
   position: absolute;
-  top: 18%;
-  bottom: 18%;
-  width: 2px;
-  border-radius: 1px;
-  background: color-mix(in oklab, var(--foil) 60%, transparent);
-  box-shadow: 1px 0 0 rgb(0 0 0 / 25%);
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border-inline: 1px solid color-mix(in oklab, var(--foil) 65%, transparent);
 }
 .book__spine::before {
-  left: 0.55rem;
+  left: 0.45rem;
 }
 .book__spine::after {
-  right: 0.55rem;
+  right: 0.45rem;
+}
+
+/* Piel: nervios en relieve que cruzan el lomo y el título en un tejuelo oscuro */
+.book--leather .book__spine {
+  gap: 0.9rem;
+  padding-left: 1.6rem;
+}
+.book--leather .book__spine::before,
+.book--leather .book__spine::after {
+  top: -1px;
+  bottom: -1px;
+  width: 0.5rem;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--cover-edge),
+    color-mix(in oklab, var(--cover) 82%, white) 35%,
+    var(--spine) 65%,
+    rgb(0 0 0 / 45%)
+  );
+}
+.book--leather .book__spine::before {
+  left: 0.6rem;
+}
+.book--leather .book__spine::after {
+  right: 0.6rem;
+}
+.book--leather .book__title {
+  padding: 0.12em 0.7em;
+  border-block: 1px solid color-mix(in oklab, var(--foil) 70%, transparent);
+  background: color-mix(in oklab, var(--cover-edge) 70%, black);
+}
+
+/* Sobrecubierta de papel: bloque de color para el icono y título en palo seco, sin dorados */
+.book--jacket {
+  --foil: #fbf4e4;
+}
+.book--jacket .book__spine {
+  padding-left: 0.65rem;
+  gap: 1rem;
+}
+.book--jacket .book__spine::before {
+  left: 0;
+  width: 2.3rem;
+  border: 0;
+  background: rgb(255 255 255 / 16%);
+}
+.book--jacket .book__spine::after {
+  display: none;
+}
+.book--jacket .book__icon {
+  position: relative;
+}
+.book--jacket .book__title {
+  font-family: var(--font-sans);
+  font-size: calc(0.7rem + var(--w) * 0.09rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+.book--jacket .book__spine:not(:has(.book__icon)) {
+  padding-left: 3.1rem;
 }
 
 .book__icon {
@@ -251,14 +332,34 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-family: var(--font-serif);
+  font-weight: 400;
   font-size: calc(0.74rem + var(--w) * 0.09rem);
-  font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--foil);
   /* Dorado hundido en la tela: sombra arriba, filo de luz abajo */
   text-shadow:
     0 -1px 0 rgb(0 0 0 / 35%),
     0 1px 0 rgb(255 255 255 / 10%);
+}
+
+/* Con las tres pilas estrechas, menos margen en el lomo para que quepan los títulos largos */
+@media (min-width: 861px) and (max-width: 1023px) {
+  .book:not(.book--jacket) .book__spine {
+    gap: 0.45rem;
+    padding-inline: 1.05rem 0.9rem;
+  }
+  .book--leather .book__spine {
+    padding-inline: 1.3rem 1.2rem;
+  }
+  .book--leather .book__spine::before {
+    left: 0.4rem;
+  }
+  .book--leather .book__spine::after {
+    right: 0.4rem;
+  }
+  .book--leather .book__title {
+    padding-inline: 0.4em;
+  }
 }
 
 /* Tapa: el plano de arriba, que va del lomo hacia el fondo; con la hendidura de la bisagra */
@@ -282,6 +383,18 @@
     linear-gradient(to bottom, rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 35%, rgb(0 0 0 / 16%)),
     var(--cover);
   box-shadow: inset 0 0 0 1px var(--cover-edge);
+}
+/* Marco dorado en la tapa */
+.book__top::after {
+  content: '';
+  position: absolute;
+  inset: 1.1rem 0.8rem 0.8rem;
+  border: 1px solid color-mix(in oklab, var(--foil) 60%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--foil) 30%, transparent);
+  outline-offset: -5px;
+}
+.book--jacket .book__top::after {
+  display: none;
 }
 
 /* Cantos: el bloque de hojas entre las dos tapas, que asoma a cada lado */
@@ -310,6 +423,11 @@
     /* Hojas */ repeating-linear-gradient(to bottom, var(--paper) 0 2px, var(--paper-line) 2px 3px);
   pointer-events: none;
 }
+/* Canto pintado, del color de la tapa */
+.book--sprayed .book__end {
+  --paper: color-mix(in oklab, var(--c) 45%, #f4ead3);
+  --paper-line: color-mix(in oklab, var(--c) 65%, #b9a783);
+}
 .book__end--l {
   --to: right;
   --shade: 6%;
@@ -325,108 +443,47 @@
   transform: rotateY(-90deg);
 }
 
+/* Ocupa el hueco que dejan las dos pilas bajas */
+.hint {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(25rem, 58%);
+  margin: 1rem clamp(1rem, 3vw, 2.5rem) 0 0;
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  font-size: 1rem;
+  text-wrap: balance;
+}
+@media (max-width: 860px) {
+  .hint {
+    position: static;
+    width: auto;
+    margin: 0;
+  }
+}
+
 /*
- * Los libros se apilan al aparecer, de abajo arriba y con las pilas solapadas:
- * bajan ladeados un trecho corto, tocan la pila y se enderezan con un muelle
- * amortiguado (un leve vaivén que se apaga), sin botes ni deformaciones.
- * Caída y asentamiento comparten duración y el instante de contacto (42 %),
- * pero cada uno tiene su curva; la sombra aparece justo al tocar.
+ * Los libros se apilan al llegar a ellos. El movimiento (caída, rebote, cabeceo y el golpe
+ * que reciben los de abajo) lo calcula book-drop.ts; aquí solo aparecen las caras al soltarse
+ * el libro y la sombra de contacto al tocar. La opacidad va en las caras y no en el libro,
+ * porque en él aplanaría el 3D.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .book {
-    --drop-delay: calc(var(--p) * 110ms + var(--i) * 95ms + 150ms);
-    --drop-h: 3.25rem;
-    --drop-dur: 1.25s;
-    /* Fuera del contacto el giro avanza poco; al tocar, muelle con ζ ≈ 0,5 */
-    --settle-ease: cubic-bezier(0.5, 0, 0.3, 1.25);
-  }
-  @supports (animation-timing-function: linear(0, 1)) {
-    .book {
-      --settle-ease: linear(
-        0,
-        0.004 5%,
-        0.017 10%,
-        0.038 15%,
-        0.068 20%,
-        0.106 25%,
-        0.153 30%,
-        0.208 35%,
-        0.272 40%,
-        0.309 42.5%,
-        0.393 45%,
-        0.52 47.5%,
-        0.661 50%,
-        0.796 52.5%,
-        0.91 55%,
-        0.998 57.5%,
-        1.058 60%,
-        1.092 62.5%,
-        1.104 65%,
-        1.1 67.5%,
-        1.086 70%,
-        1.067 72.5%,
-        1.046 75%,
-        1.027 77.5%,
-        1.01 80%,
-        0.998 82.5%,
-        0.99 85%,
-        0.985 90%,
-        0.988 95%,
-        1
-      );
-    }
-  }
-  :host-context(html.js) .reveal:not(.is-visible) .book > *,
-  :host-context(html.js) .reveal:not(.is-visible) .book::before {
+  :host-context(html.js) .pile:not(.is-stacked) .book__body > *,
+  :host-context(html.js) .pile:not(.is-stacked) .book__body::before {
     opacity: 0;
   }
-  :host-context(html.js) .reveal.is-visible .book {
-    animation:
-      book-drop var(--drop-dur) backwards,
-      book-settle var(--drop-dur) var(--settle-ease) backwards;
-    animation-delay: var(--drop-delay);
+  .pile.is-stacked .book__body > * {
+    animation: book-fade 0.12s ease-out var(--drop-at, 0ms) backwards;
   }
-  :host-context(html.js) .reveal.is-visible .book > * {
-    animation: book-fade 0.45s cubic-bezier(0.25, 0.8, 0.4, 1) backwards;
-    animation-delay: var(--drop-delay);
-  }
-  :host-context(html.js) .reveal.is-visible .book::before {
-    animation: book-shadow var(--drop-dur) backwards;
-    animation-delay: var(--drop-delay);
-  }
-}
-/* Altura: arranca suave, gana velocidad sin llegar a estrellarse y se queda en la pila */
-@keyframes book-drop {
-  0% {
-    translate: 0 calc(var(--drop-h) * -1);
-    animation-timing-function: cubic-bezier(0.38, 0, 0.72, 0.62);
-  }
-  42%,
-  100% {
-    translate: 0 0;
-  }
-}
-/* Giro: el ladeo y el giro de la caída vuelven a su sitio; la curva hace el resto */
-@keyframes book-settle {
-  from {
-    rotate: calc(var(--tilt) + var(--drop-tilt));
-    transform: rotateY(calc(var(--yaw) + var(--drop-yaw)));
+  .pile.is-stacked .book__body::before {
+    animation: book-fade 0.12s ease-out var(--land-at, 0ms) backwards;
   }
 }
 @keyframes book-fade {
   from {
     opacity: 0;
-  }
-}
-/* La sombra de contacto se forma mientras el libro se acerca a la pila */
-@keyframes book-shadow {
-  0%,
-  22% {
-    opacity: 0;
-    animation-timing-function: ease-in;
-  }
-  42%,
-  100% {
-    opacity: 1;
   }
 }

@@ -47,6 +47,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "young-serif-latin-400-normal.woff2",
+                "input": "node_modules/@fontsource/young-serif/files",
+                "output": "fonts"
               }
             ],
             "styles": ["src/styles.css"],

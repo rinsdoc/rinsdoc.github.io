@@ -1,8 +1,8 @@
-import { Component, input } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, input } from '@angular/core';
 import { StackGroup } from '../../content/content';
 import { STACK_ICONS } from '../../content/stack-icons';
 import { pad } from '../pad';
-import { Reveal } from '../reveal';
+import { dropPile } from './book-drop';
 
 /** Pseudoaleatorio estable en [0, 1) a partir de una semilla. */
 const rand = (seed: number) => (((Math.sin(seed * 12.9898) * 43758.5453) % 1) + 1) % 1;
@@ -19,18 +19,108 @@ const CLOTHS = [
   '#3a3a3a',
 ];
 
-/** El stack como pilas de libros sobre una balda: un libro por tecnología. */
+/**
+ * El stack como pilas de libros sobre una balda: un libro por tecnología.
+ * Las pilas se montan al llegar a ellas.
+ */
 @Component({
   selector: 'app-stack-shelf',
-  imports: [Reveal],
   templateUrl: './stack-shelf.html',
   styleUrl: './stack-shelf.css',
 })
 export class StackShelf {
   readonly stack = input.required<StackGroup[]>();
+  readonly hint = input.required<string>();
+
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly icons = STACK_ICONS;
   protected readonly pad = pad;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const host = this.#host.nativeElement;
+      const piles = [...host.querySelectorAll<HTMLElement>('.pile')];
+      if (!('IntersectionObserver' in window)) {
+        host.classList.add('is-near');
+        for (const pile of piles) pile.classList.add('is-stacked');
+        return;
+      }
+      const approach = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          host.classList.add('is-near');
+          approach.disconnect();
+        },
+        { rootMargin: '80% 0px' },
+      );
+      approach.observe(host);
+      // Se vigila el rótulo, al pie de la pila: los primeros libros caen abajo del todo,
+      // y con el borde de arriba como señal caerían fuera de la pantalla.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          let order = 0;
+          for (const e of entries) {
+            const pile = e.target.closest<HTMLElement>('.pile');
+            if (!pile || !e.isIntersecting) continue;
+            observer.unobserve(e.target);
+            this.#drop(pile, order++ * 160);
+          }
+        },
+        { rootMargin: '0px 0px 15% 0px' },
+      );
+      for (const pile of piles) {
+        const label = pile.querySelector('.pile__label');
+        if (label) observer.observe(label);
+      }
+      destroyRef.onDestroy(() => {
+        approach.disconnect();
+        observer.disconnect();
+      });
+    });
+  }
+
+  /**
+   * Encuadernación, según lo que pesa cada tecnología: las imprescindibles van en piel con
+   * nervios; el resto alterna tela y sobrecubierta de papel. Algunos llevan el canto pintado.
+   */
+  protected binding(pile: number, i: number, weight: number): string {
+    const r = rand(pile * 37 + i * 13 + 4);
+    const cover =
+      weight === 3 || (weight === 2 && r < 0.4) ? 'leather' : r > 0.55 ? 'jacket' : 'cloth';
+    return `book--${cover}${rand(pile * 29 + i * 19 + 8) > 0.6 ? ' book--sprayed' : ''}`;
+  }
+
+  /** Deja caer los libros de una pila, de abajo arriba. */
+  #drop(pile: HTMLElement, delay: number): void {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const books = [...pile.querySelectorAll<HTMLElement>('.book')];
+      const num = (el: HTMLElement, name: string) =>
+        parseFloat(el.style.getPropertyValue(name)) || 0;
+      const drops = dropPile(
+        books.map((el) => ({
+          weight: num(el, '--w'),
+          half: el.offsetWidth / 2,
+          tilt: num(el, '--tilt'),
+          yaw: num(el, '--yaw'),
+          dropTilt: num(el, '--drop-tilt'),
+          dropYaw: num(el, '--drop-yaw'),
+        })),
+        delay,
+      );
+      drops.forEach((d, i) => {
+        books[i].style.setProperty('--drop-at', `${d.start}ms`);
+        books[i].style.setProperty('--land-at', `${d.land}ms`);
+        books[i].animate(d.keyframes, {
+          delay: d.start,
+          duration: d.duration,
+          fill: 'backwards',
+        });
+      });
+    }
+    pile.classList.add('is-stacked');
+  }
 
   /**
    * Variables de cada libro: grosor por importancia y un desorden
@@ -48,10 +138,8 @@ export class StackShelf {
     const yaw = turn ? (turn === 'left' ? 1 : -1) * (12 + rand(pile * 7 + i * 13 + 5) * 12) : 0;
     const style: Record<string, string | number> = {
       '--w': weight,
-      '--i': i,
-      '--p': pile,
       // Cómo cae: algo ladeado y girado, y se endereza al tocar la pila
-      '--drop-tilt': `${(rand(pile * 61 + i * 17 + 19) - 0.5) * 9}deg`,
+      '--drop-tilt': `${(rand(pile * 61 + i * 17 + 19) - 0.5) * 8}deg`,
       '--drop-yaw': `${(rand(pile * 43 + i * 23 + 29) - 0.5) * 36}deg`,
       '--len': `${(turn ? 76 : 84) + a * 16}%`,
       '--d': `${8 + rand(pile * 23 + i * 5 + 11) * 2.5}rem`,

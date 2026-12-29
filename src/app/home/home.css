@@ -1,5 +1,10 @@
 :host {
+  position: relative;
   display: block;
+}
+/* Las bandas de color van de lado a lado: se recortan sin crear scroll horizontal */
+main {
+  overflow-x: clip;
 }
 
 .wrap {
@@ -48,7 +53,7 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: color-mix(in oklab, var(--bg) 80%, transparent);
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
   backdrop-filter: blur(12px) saturate(1.4);
   border-bottom: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
 }
@@ -63,7 +68,7 @@
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-serif);
-  font-weight: 600;
+  font-weight: 400;
   font-size: 1.1rem;
   white-space: nowrap;
   color: var(--ink);
@@ -131,8 +136,12 @@
 /* Hero */
 .hero {
   position: relative;
+  /* En pantallas altas llena la primera vista, para que no asome lo siguiente */
+  min-height: calc(100svh - 3.75rem);
+  align-content: center;
   padding: 6rem 0 3rem;
-  overflow: hidden;
+  /* clip y no hidden: hidden crearía un contenedor de scroll y las animaciones de dentro no correrían */
+  overflow: clip;
 }
 .hero__bg {
   position: absolute;
@@ -140,22 +149,21 @@
   z-index: -1;
   background:
     radial-gradient(
-      40rem 26rem at 85% 20%,
-      color-mix(in oklab, var(--accent) 22%, transparent),
+      46rem 34rem at 88% 12%,
+      color-mix(in oklab, var(--accent) 34%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      30rem 22rem at 5% 90%,
-      color-mix(in oklab, var(--warn) 16%, transparent),
+      34rem 26rem at 58% 100%,
+      color-mix(in oklab, var(--warn) 22%, transparent),
       transparent 70%
     ),
     radial-gradient(
-        circle at 1px 1px,
-        color-mix(in oklab, var(--ink) 14%, transparent) 1px,
-        transparent 0
-      )
-      0 0 / 22px 22px;
-  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+      30rem 24rem at 0% 70%,
+      color-mix(in oklab, var(--accent) 14%, transparent),
+      transparent 70%
+    );
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
 }
 .hero__inner {
   display: grid;
@@ -167,7 +175,10 @@
 }
 
 .hero h1 {
-  font-size: clamp(2.3rem, 5.2vw, 3.9rem);
+  font-size: clamp(2.6rem, 7vw, 5.4rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
   max-width: 48rem;
   margin-bottom: 1.4rem;
 }
@@ -218,7 +229,6 @@
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: var(--shadow);
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
@@ -244,31 +254,34 @@
   }
 }
 
+/* Letra capitular, como al empezar un capítulo */
+.hero__lead::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 3.5em;
+  line-height: 0.8;
+  color: var(--accent-ink);
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 1rem var(--gutter);
   margin-top: 4rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: color-mix(in oklab, var(--surface) 80%, transparent);
-  backdrop-filter: blur(6px);
-  overflow: hidden;
 }
 .stat {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: 0.2rem;
-  padding: 1.25rem 1.5rem;
-}
-.stat + .stat {
-  border-left: 1px solid var(--line);
 }
 .stat dd {
   margin: 0;
   font-family: var(--font-serif);
+  font-weight: 400;
   font-size: clamp(1.4rem, 2.6vw, 1.9rem);
-  font-weight: 600;
 }
 .stat dt {
   color: var(--muted);
@@ -277,7 +290,11 @@
 
 @media (max-width: 760px) {
   .hero {
-    padding-top: 3rem;
+    padding: 3rem 0 0;
+  }
+  .hero h1,
+  .hero__kicker {
+    text-align: center;
   }
   .hero--photo {
     grid-template-columns: 1fr;
@@ -285,6 +302,7 @@
   }
   .hero__photo {
     order: -1;
+    justify-self: center;
     width: 9rem;
   }
   .hero__chip {
@@ -293,67 +311,83 @@
   .stats {
     grid-template-columns: 1fr;
   }
-  .stat + .stat {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
 }
 
 /* Secciones */
+/*
+ * Las secciones son un continuo: lo que termina se desvanece, el fondo cambia de color y de forma, y
+ * el título de la siguiente llega creciendo. La pausa es lo justo para que no se lean dos a la vez.
+ */
+main {
+  --pause: 40svh;
+  /* A qué altura empieza a desvanecerse el final de cada pieza */
+  --fade: 42svh;
+}
+/* Tono de cada parte; lo funde LineField. Los proyectos traen el suyo */
+#experiencia {
+  --tone: #2aa3cf;
+}
+.room {
+  --tone: #c98a4b;
+}
+#esta-web {
+  --tone: #8c63f0;
+}
 .section {
-  padding: 5rem 0;
+  /* El menú deja el borde de la sección arriba del todo: este margen salva la barra */
+  padding: 5rem 0 0;
+}
+#experiencia,
+.section + .section {
+  margin-top: calc(var(--pause) - 5rem);
+}
+.room {
+  margin-top: var(--pause);
+}
+.pause {
+  height: var(--pause);
+}
+/* Los proyectos son piezas de una misma sección: algo menos de separación */
+.project + .project {
+  margin-top: 12svh;
+}
+/* En una columna el título y el cambio de color ya separan: basta una pausa corta */
+@media (max-width: 860px) {
+  main {
+    --pause: max(7rem, 16svh);
+    --fade: 28svh;
+  }
+  .project + .project {
+    margin-top: 1rem;
+  }
 }
 .section__head {
   margin-bottom: 2.5rem;
 }
-.section__num {
-  display: inline-block;
-  margin-bottom: 0.5rem;
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--accent-ink);
-}
-.section__num::after {
-  content: '';
-  display: inline-block;
-  width: 2.5rem;
-  height: 1px;
-  margin-left: 0.6rem;
-  vertical-align: middle;
-  background: currentColor;
+/* El título abre la sección, al tamaño del cierre («¿Hablamos?»). Ceñido al texto: las líneas lo rodean */
+.opening {
+  width: fit-content;
+  transform-origin: 0 100%;
+  text-wrap: balance;
 }
 .section h2 {
-  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-size: clamp(2.8rem, 8.5vw, 6.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
 }
 .section__intro {
   color: var(--muted);
   max-width: 44rem;
-  margin: 0.75rem 0 0;
+  margin: 1.25rem 0 0;
 }
 .sub {
   font-family: var(--font-serif);
+  font-weight: 400;
   font-size: 1.45rem;
   margin: 3rem 0 1.25rem;
 }
 
-/* Experiencia */
-.job {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-.job::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--accent), var(--warn));
-}
+/* Experiencia. Sin cajas: las líneas del fondo se apartan del texto (`data-clear`, ver LineField) */
 .job__head {
   display: flex;
   flex-wrap: wrap;
@@ -364,6 +398,7 @@
 .job__head h3 {
   font-size: 1.5rem;
   font-family: var(--font-serif);
+  font-weight: 400;
 }
 .job__company {
   margin: 0.2rem 0 0;
@@ -395,7 +430,15 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-left: 2px solid var(--line);
+  position: relative;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--accent);
+  transform-origin: 0 0;
 }
 .timeline li {
   position: relative;
@@ -409,13 +452,12 @@
 .timeline li::before {
   content: '';
   position: absolute;
-  left: -7px;
+  left: -4px;
   top: 0.35rem;
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px var(--surface);
 }
 .timeline__when {
   font-size: 0.8rem;
@@ -480,103 +522,93 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 1rem;
+  gap: 1rem var(--gutter);
 }
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .features {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: 1fr 1fr;
   }
-  .feature {
-    grid-column: span 2;
-  }
-  .feature:nth-child(-n + 2) {
-    grid-column: span 3;
+  /* Si queda uno suelto, ocupa la fila entera */
+  .features > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
+/* Las únicas piezas con fondo: son muchas y cortas, y así se lee cada una por separado */
 .feature {
-  position: relative;
-  padding: 1.3rem 1.3rem 1.2rem;
+  height: 100%;
+  padding: 1.4rem 1.5rem 1.5rem 1.4rem;
   border-radius: var(--radius);
   background: var(--surface);
-  border: 1px solid var(--line);
+}
+.feature summary {
+  display: flex;
+  align-items: baseline;
 }
 .feature__num {
+  flex: 0 0 2.6rem;
   font-family: var(--font-serif);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1.2;
   color: var(--accent-ink);
 }
 .feature :is(h3, h4) {
-  font-size: 1.05rem;
-  margin: 0.4rem 0 0.4rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.2rem;
+  margin: 0;
 }
 .feature p {
-  margin: 0;
+  margin: 0.35rem 0 0 2.6rem;
+  max-width: 30rem;
   color: var(--muted);
-  font-size: 0.93rem;
+  font-size: 0.95rem;
 }
 
 /* Cómo nacen los proyectos: problema → investigo → lo resuelvo */
 .approach {
-  --approach-gap: 1rem;
-  --approach-dot: 1.75rem;
   list-style: none;
   margin: 0 0 1.5rem;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--approach-gap);
-}
-.approach__step {
-  position: relative;
-  padding: 1.3rem 1.3rem 1.2rem;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-/* Conector entre pasos: círculo (::after) + flecha dibujada con máscara (::before),
-   ambos centrados en el hueco entre cards. Con un glifo «→» el centrado dependía de
-   la fuente; así queda geométricamente en el medio en cualquier sistema. */
-.approach__step:not(:last-child)::before,
-.approach__step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: calc(100% + var(--approach-gap) / 2 + 1px);
-  top: 50%;
-  translate: -50% -50%;
-  z-index: 1;
-}
-.approach__step:not(:last-child)::after {
-  width: var(--approach-dot);
-  height: var(--approach-dot);
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px var(--bg);
-}
-.approach__step:not(:last-child)::before {
-  z-index: 2;
-  width: 0.9rem;
-  height: 0.9rem;
-  background: light-dark(#fff, #10201e);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  gap: 1.5rem calc(var(--gutter) * 2);
 }
 .approach__num {
   font-family: var(--font-serif);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1;
   color: var(--accent-ink);
 }
 .approach__step :is(h3, h4) {
   font-size: 1.05rem;
-  margin: 0.4rem 0;
+  margin: 0.6rem 0 0.35rem;
 }
 .approach__step p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.93rem;
+  font-size: 0.95rem;
 }
+@media (max-width: 860px) {
+  .features {
+    gap: 0.5rem;
+  }
+  .feature {
+    padding: 0;
+  }
+  .feature summary {
+    padding: 0.85rem 1.1rem;
+  }
+  .feature :is(h3, h4) {
+    font-size: 1.1rem;
+  }
+  .feature p {
+    margin: 0;
+    padding: 0 1.1rem 1.1rem 3.7rem;
+  }
+}
+
 /* Trabajo con IA: texto + automatizaciones */
 .ai .section__intro {
   margin: -0.5rem 0 0.5rem;
@@ -587,28 +619,11 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1rem;
+  gap: 1.5rem calc(var(--gutter) * 2);
 }
-.ai__item {
-  position: relative;
-  padding: 1.2rem 1.2rem 1.1rem 3rem;
-  border-radius: var(--radius);
-  border: 1px dashed color-mix(in oklab, var(--accent) 55%, var(--line));
-}
-.ai__item::before {
-  content: '⚙';
-  position: absolute;
-  left: 1.15rem;
-  top: 1.15rem;
-  color: var(--accent);
-}
-/* Lo del equipo: borde continuo, para distinguirlo de las skills personales */
 .ai__team {
-  margin-top: 1rem;
-  padding: 1.2rem 1.2rem 1.1rem;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  max-width: 44rem;
+  margin-top: 2rem;
 }
 :is(.ai__item, .ai__team) h4 {
   font-size: 1rem;
@@ -624,45 +639,137 @@
   .approach {
     grid-template-columns: 1fr;
   }
-  .approach__step:not(:last-child)::before,
-  .approach__step:not(:last-child)::after {
-    left: 50%;
-    top: calc(100% + var(--approach-gap) / 2 + 1px);
-  }
-  .approach__step:not(:last-child)::before {
-    rotate: 90deg;
-  }
 }
 
 /* Esta web */
-@media (min-width: 900px) {
-  .features--even {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .features--even .feature,
-  .features--even .feature:nth-child(-n + 2) {
-    grid-column: auto;
+.site__repo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+
+.room .sub {
+  margin-top: 0;
+  font-size: clamp(2.3rem, 6vw, 4.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * El hilo entre piezas, atado al scroll. Sin soporte, o si se pide menos movimiento,
+ * todo queda en su sitio y a plena opacidad.
+ */
+@supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Las distancias en svh cuentan desde abajo del elemento: valen igual para piezas altas y bajas */
+    .leaving {
+      animation: leave linear forwards;
+      animation-timeline: view();
+      animation-range: cover calc(100% - var(--fade)) cover calc(100% - 10svh);
+    }
+    .opening {
+      animation: arrive linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+    /* La presentación se aleja y su nombre pasa a la barra */
+    .hero__inner {
+      animation: drift linear forwards;
+      animation-timeline: view();
+      animation-range: cover calc(100% - var(--fade)) cover 100%;
+    }
+    /* Con el foco del teclado dentro no se desvanecen: el botón enfocado tiene que verse */
+    :is(.leaving, .hero__inner):has(:focus-visible) {
+      animation: none;
+    }
+    .nav__name {
+      animation: light-in linear backwards;
+      animation-timeline: scroll(root);
+      animation-range: 9rem 17rem;
+    }
+    .nav__brand:focus-visible .nav__name {
+      animation: none;
+    }
+    /* La trayectoria se dibuja según se lee */
+    .timeline::before {
+      animation: grow linear backwards;
+      animation-timeline: view();
+      animation-range: entry 60% cover 45%;
+    }
+    /* El final se abre hasta ocupar todo el ancho */
+    .contact {
+      view-timeline: --contact;
+    }
+    .contact::before {
+      animation: open linear backwards;
+      animation-timeline: --contact;
+      animation-range: entry 0% entry 75%;
+    }
   }
 }
-.site__repo {
-  margin: 1.5rem 0 0;
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+@keyframes light-in {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+}
+@keyframes drift {
+  to {
+    opacity: 0;
+    translate: 0 4rem;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes open {
+  from {
+    clip-path: inset(4rem 4% 0 round 2.5rem);
+  }
+  to {
+    clip-path: inset(0 0 0 round 0);
+  }
 }
 
 /* Contacto */
 .contact {
   position: relative;
-  padding: clamp(2rem, 6vw, 4rem);
-  border-radius: var(--radius);
+  min-height: calc(100svh - 3.75rem);
+  align-content: center;
+  padding: clamp(5rem, 10vw, 8rem) 0;
+  color: #fff;
+}
+/* El verde va por debajo del lienzo de líneas (z-index -2), que aquí las dibuja claras (`data-light`) */
+.contact::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -3;
   background:
     radial-gradient(
       30rem 18rem at 100% 0%,
       color-mix(in oklab, var(--warn) 45%, transparent),
       transparent 70%
     ),
-    linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 60%, #000));
-  color: #fff;
-  overflow: hidden;
-  box-shadow: var(--shadow);
+    linear-gradient(135deg, #0f6e66, #08423d);
+}
+/* Ceñido al texto: a la derecha quedan las líneas */
+.contact__body {
+  max-width: 44rem;
 }
 /* Sobre el degradado verde el acento se funde: la principal va en blanco
    y las secundarias, con borde y texto blancos. */
@@ -670,18 +777,23 @@
   border-color: #fff;
   background: #fff;
   color: #0b544e;
-  box-shadow: 0 6px 18px -6px rgb(0 0 0 / 45%);
 }
 .contact .btn--ghost:not(:hover, :focus-visible, .is-done) {
   background: transparent;
   color: #fff;
-  box-shadow: none;
 }
-.contact .section__num {
-  color: rgb(255 255 255 / 80%);
+.contact__intro {
+  max-width: 34rem;
+  margin: 0 0 2.5rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  line-height: 1.4;
+  text-wrap: balance;
 }
 .contact h2 {
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  letter-spacing: -0.03em;
 }
 .contact .lead {
   color: rgb(255 255 255 / 85%);
