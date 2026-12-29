@@ -174,6 +174,10 @@
         </li>
       }
     </ul>
+    <div class="ai__team" appReveal>
+      <h4>{{ c.ai.team.title }}</h4>
+      <p>{{ c.ai.team.text }}</p>
+    </div>
 
     <h3 class="sub" appReveal>{{ c.experience.stackTitle }}</h3>
     <app-stack-shelf [stack]="c.experience.stack" />
