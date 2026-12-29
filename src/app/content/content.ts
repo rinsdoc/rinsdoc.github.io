@@ -99,9 +99,12 @@ const STACK_FRONT: StackItem[] = [
   book('RxJS', 2, 'rxjs'),
   book('Standalone', 1),
   book('Vitest', 1, 'vitest'),
+  book('Playwright', 1),
   book('Transloco', 1),
   book('Keycloak', 1, 'keycloak'),
   book('Google Maps', 1, 'googlemaps'),
+  book('Orval', 1),
+  book('Chart.js', 1, 'chartjs'),
 ];
 const STACK_BACK = (maven: string): StackItem[] => [
   book('Java 21', 3, 'java'),
@@ -167,6 +170,8 @@ export interface Content {
     intro: string;
     automationsTitle: string;
     automations: Feature[];
+    /** Lo que aporto a las herramientas de IA del equipo, aparte de mis skills. */
+    team: Feature;
   };
   projects: {
     title: string;
@@ -305,7 +310,7 @@ export const CONTENT: Record<Lang, Content> = {
         },
         {
           when: 'Sept. 2026',
-          what: 'Amplío al backend: microservicios Java y Spring Boot, mensajería con Kafka.',
+          what: 'Tras unos primeros cambios en 2025, paso a trabajar de forma continua en el backend: microservicios Java y Spring Boot, mensajería con Kafka.',
         },
       ],
       splitTitle: 'Dónde he pasado más tiempo',
@@ -338,15 +343,27 @@ export const CONTENT: Record<Lang, Content> = {
         },
         {
           title: 'Diseño de interfaces',
-          text: 'Pantallas nuevas y rediseños sobre un design system propio con PrimeNG y Tailwind, cuidando la usabilidad.',
+          text: 'Pantallas nuevas y rediseños sobre un design system propio con PrimeNG y Tailwind, cuidando la usabilidad. También cuido la accesibilidad: navegación por teclado, gestión del foco y atributos ARIA.',
         },
         {
           title: 'Apps para +15.000 clientes',
-          text: 'Evolución y corrección de errores en la app móvil de paquetería, que los clientes usan desde sus tiendas como app instalada o en el navegador, y en la web de registro de clientes.',
+          text: 'Evolución y corrección de errores en la app móvil de paquetería, que los clientes usan desde sus tiendas como app instalada o en el navegador, y en la web de registro de clientes. También escribo parte de su manual de usuario, hecho con Astro.',
         },
         {
           title: 'Backend Java',
-          text: 'Mantenimiento y nuevas funcionalidades en dos microservicios Spring Boot: uno síncrono (REST) y otro asíncrono basado en eventos.',
+          text: 'Desarrollo funcionalidades en dos microservicios Spring Boot, uno REST y otro basado en eventos. Por ejemplo, consultar y lanzar a mano los procesos programados, desde el contrato OpenAPI hasta los tests de integración.',
+        },
+        {
+          title: 'Tests que dan confianza',
+          text: 'He escrito más de 200 ficheros de test del CRM, más de la mitad de los que tiene hoy, con Vitest. También trabajo los flujos completos con Playwright.',
+        },
+        {
+          title: 'Un producto, dos países',
+          text: 'Adapto las aplicaciones a España y Portugal: idioma, documentos de identidad, avisos y pantallas propias de cada mercado. También he trabajado en la venta internacional de envíos.',
+        },
+        {
+          title: 'Más allá del producto principal',
+          text: 'También he trabajado en un comparador de tarifas de energía y en un TPV de escritorio con Angular y Electron, donde hice la gestión de categorías, con subida y recorte de imágenes.',
         },
       ],
       stackTitle: 'Stack en el trabajo',
@@ -384,6 +401,10 @@ export const CONTENT: Record<Lang, Content> = {
           text: 'Revisa los tableros y detecta qué tareas están listas para que me ponga con ellas, así no tengo tiempos muertos y no se me escapa ninguna.',
         },
       ],
+      team: {
+        title: 'También para el equipo',
+        text: 'Contribuyo al plugin interno de Claude Code que compartimos: una skill que prepara el cierre del día y la imputación de horas, y otra que genera la guía de novedades para soporte tras cada despliegue.',
+      },
     },
     projects: {
       title: 'Proyectos personales',
@@ -578,6 +599,10 @@ export const CONTENT: Record<Lang, Content> = {
         { label: 'Dónde', value: 'A Coruña o en remoto' },
         { label: 'Jornada', value: 'Completa' },
         { label: 'Idiomas', value: 'Español y gallego nativos · Inglés B2' },
+        {
+          label: 'Formación',
+          value: 'Desarrollo de Aplicaciones Multiplataforma · Grado Superior · Junio de 2025',
+        },
       ],
       footer: 'Hecho con Angular y prerenderizado como HTML estático.',
       copied: '¡Email copiado!',
@@ -672,7 +697,7 @@ export const CONTENT: Record<Lang, Content> = {
         },
         {
           when: 'Sep 2026',
-          what: 'I expand into the backend: Java and Spring Boot microservices, messaging with Kafka.',
+          what: 'After some initial changes in 2025, I start working continuously on the backend: Java and Spring Boot microservices, messaging with Kafka.',
         },
       ],
       splitTitle: 'Where I have spent most time',
@@ -705,15 +730,27 @@ export const CONTENT: Record<Lang, Content> = {
         },
         {
           title: 'Interface design',
-          text: 'New screens and redesigns on top of an in-house design system with PrimeNG and Tailwind, with a focus on usability.',
+          text: 'New screens and redesigns on top of an in-house design system with PrimeNG and Tailwind, with a focus on usability. I also look after accessibility: keyboard navigation, focus management and ARIA attributes.',
         },
         {
           title: 'Apps for 15,000+ customers',
-          text: 'Evolving and fixing the parcel-delivery mobile app, which customers use from their shops as an installed app or in the browser, and the customer sign-up web app.',
+          text: 'Evolving and fixing the parcel-delivery mobile app, which customers use from their shops as an installed app or in the browser, and the customer sign-up web app. I also write part of its user manual, built with Astro.',
         },
         {
           title: 'Java backend',
-          text: 'Maintenance and new features in two Spring Boot microservices: a synchronous REST one and an asynchronous event-driven one.',
+          text: 'I build features in two Spring Boot microservices, one REST and one event-driven. For example, viewing and manually triggering scheduled jobs, from the OpenAPI contract to the integration tests.',
+        },
+        {
+          title: 'Tests we can rely on',
+          text: 'I’ve written over 200 of the CRM’s test files, more than half of those it has today, using Vitest. I also cover end-to-end flows with Playwright.',
+        },
+        {
+          title: 'One product, two countries',
+          text: 'I adapt our applications for Spain and Portugal: language, identity documents, notifications and market-specific screens. I’ve also worked on international parcel sales.',
+        },
+        {
+          title: 'Beyond the main product',
+          text: 'I’ve also worked on an energy tariff comparison tool and an Angular and Electron desktop point-of-sale app, where I built category management, including image upload and cropping.',
         },
       ],
       stackTitle: 'Stack at work',
@@ -751,6 +788,10 @@ export const CONTENT: Record<Lang, Content> = {
           text: 'It checks the boards and spots which tasks are ready for me to pick up, so I never sit idle and nothing slips through.',
         },
       ],
+      team: {
+        title: 'For the team, too',
+        text: 'I contribute to our shared internal Claude Code plugin: one skill prepares the end-of-day summary and time tracking, and another generates a what’s-new guide for support after each release.',
+      },
     },
     projects: {
       title: 'Personal projects',
@@ -945,6 +986,11 @@ export const CONTENT: Record<Lang, Content> = {
         { label: 'Where', value: 'A Coruña (Spain) or remote' },
         { label: 'Availability', value: 'Full time' },
         { label: 'Languages', value: 'Native Spanish and Galician · English B2' },
+        {
+          label: 'Education',
+          value:
+            'Cross-Platform Application Development · Higher Vocational Diploma (Spain) · June 2025',
+        },
       ],
       footer: 'Built with Angular and prerendered as static HTML.',
       copied: 'Email copied!',

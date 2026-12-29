@@ -602,11 +602,19 @@
   top: 1.15rem;
   color: var(--accent);
 }
-.ai__item h4 {
+/* Lo del equipo: borde continuo, para distinguirlo de las skills personales */
+.ai__team {
+  margin-top: 1rem;
+  padding: 1.2rem 1.2rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+:is(.ai__item, .ai__team) h4 {
   font-size: 1rem;
   margin: 0 0 0.35rem;
 }
-.ai__item p {
+:is(.ai__item, .ai__team) p {
   margin: 0;
   color: var(--muted);
   font-size: 0.93rem;
