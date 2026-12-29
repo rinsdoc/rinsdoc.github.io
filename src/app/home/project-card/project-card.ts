@@ -1,6 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { afterNextRender, Component, computed, input, signal } from '@angular/core';
-import { Content, Project } from '../../content/content';
+import { Content, Project, Shot } from '../../content/content';
+import { Fold } from '../fold';
 import { pad } from '../pad';
 import { Reveal } from '../reveal';
 
@@ -10,10 +11,14 @@ import { Reveal } from '../reveal';
   // hermano de los demás proyectos, para la rejilla y el borde entre ellos.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'article[appProjectCard]',
-  imports: [NgOptimizedImage, Reveal],
+  imports: [Fold, NgOptimizedImage, Reveal],
   templateUrl: './project-card.html',
   styleUrl: './project-card.css',
-  host: { '[class.project--flip]': 'flip()' },
+  host: {
+    '[class.project--flip]': 'flip()',
+    '[attr.data-project]': 'project().id',
+    '[attr.data-scene]': 'project().id',
+  },
 })
 export class ProjectCard {
   readonly project = input.required<Project>({ alias: 'appProjectCard' });
@@ -26,6 +31,11 @@ export class ProjectCard {
   /** Captura activa. */
   protected readonly shot = signal(0);
   protected readonly current = computed(() => this.project().shots[this.shot()]);
+  /** Captura que se está yendo: ninguna o una. Lista, para que cada una sea un <img> nuevo. */
+  protected readonly leaving = signal<{ id: number; shot: Shot }[]>([]);
+  /** La nueva ya se puede ver: hasta entonces la anterior no se funde, para no enseñar un hueco. */
+  protected readonly loaded = signal(true);
+  #changes = 0;
   protected readonly pad = pad;
 
   /** Estrellas del repositorio, pedidas a GitHub en el navegador. null hasta que llegan (o si falla). */
@@ -37,6 +47,18 @@ export class ProjectCard {
       const repo = this.project().starsRepo;
       if (repo) void this.#loadStars(repo);
     });
+  }
+
+  /** Cambia de captura con un fundido. */
+  protected show(next: number): void {
+    const from = this.current();
+    if (next === this.shot()) return;
+    this.shot.set(next);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // La activa aún no ha llegado: sigue encima la última que sí se veía
+    if (!this.loaded() && this.leaving().length) return;
+    this.loaded.set(false);
+    this.leaving.set([{ id: ++this.#changes, shot: from }]);
   }
 
   /**

@@ -3,15 +3,32 @@
 
 <div class="project__media" appReveal>
   @if (current(); as s) {
-    <figure class="shot">
-      <img
-        [ngSrc]="s.src"
-        ngSrcset="384w, 640w, 1024w, 1280w"
-        sizes="(max-width: 860px) calc(100vw - 2.5rem), min(53vw, 37rem)"
-        [alt]="s.alt"
-        fill
-      />
-    </figure>
+    <div class="stage">
+      <figure class="shot">
+        <img
+          [ngSrc]="s.src"
+          ngSrcset="384w, 640w, 1024w, 1280w"
+          sizes="(max-width: 860px) calc(100vw - 2.5rem), min(53vw, 37rem)"
+          [alt]="s.alt"
+          fill
+          (load)="loaded.set(true)"
+          (error)="loaded.set(true)"
+        />
+        <!-- La captura anterior, encima, hasta que la nueva ha cargado y se funde -->
+        @for (f of leaving(); track f.id) {
+          <img
+            class="shot__old"
+            [class.is-fading]="loaded()"
+            [ngSrc]="f.shot.src"
+            ngSrcset="384w, 640w, 1024w, 1280w"
+            sizes="(max-width: 860px) calc(100vw - 2.5rem), min(53vw, 37rem)"
+            alt=""
+            fill
+            (transitionend)="leaving.set([])"
+          />
+        }
+      </figure>
+    </div>
   }
   @if (p.shots.length > 1) {
     <div class="shot__thumbs">
@@ -19,7 +36,7 @@
         <button
           type="button"
           [class.is-active]="j === shot()"
-          (click)="shot.set(j)"
+          (click)="show(j)"
           [attr.aria-label]="s.alt"
           [attr.aria-pressed]="j === shot()"
         >
@@ -30,7 +47,7 @@
   }
 </div>
 
-<div class="project__body" appReveal="100">
+<div class="project__body" appReveal="100" data-clear>
   <p class="project__meta">
     <span class="project__num">{{ pad(index() + 1) }}</span><span class="kicker">{{
       p.tagline
@@ -68,14 +85,18 @@
       <figcaption>{{ q.author }}</figcaption>
     </figure>
   }
-  <p class="label">{{ c.learnedLabel }}</p>
-  <p class="learned">{{ p.learned }}</p>
-  <p class="label">{{ c.highlightsLabel }}</p>
-  <ul class="checks">
-    @for (h of p.highlights; track h) {
-      <li>{{ h }}</li>
-    }
-  </ul>
+  <details class="more" appFold>
+    <summary class="label">{{ c.learnedLabel }}</summary>
+    <p class="learned">{{ p.learned }}</p>
+  </details>
+  <details class="more" appFold>
+    <summary class="label">{{ c.highlightsLabel }}</summary>
+    <ul class="checks">
+      @for (h of p.highlights; track h) {
+        <li>{{ h }}</li>
+      }
+    </ul>
+  </details>
   <ul class="tags">
     @for (s of p.stack; track s) {
       <li>{{ s }}</li>

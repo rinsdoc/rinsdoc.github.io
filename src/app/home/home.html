@@ -7,7 +7,8 @@
 <header class="nav">
   <div class="wrap nav__inner">
     <a class="nav__brand" [href]="home()"
-      ><span class="nav__mark" aria-hidden="true">RI</span>Rebeca Insua Docampo</a
+      ><span class="nav__mark" aria-hidden="true">RI</span
+      ><span class="nav__name">Rebeca Insua Docampo</span></a
     >
     <nav [attr.aria-label]="c.nav.label">
       <a [href]="home() + '#experiencia'" [class.is-active]="activeSection() === 'experiencia'">{{
@@ -32,15 +33,17 @@
   </div>
 </header>
 
+<app-line-field />
+
 <main id="main">
   <!-- Hero: sin appReveal, que lo ocultaría hasta cargar el JS y retrasaría el LCP -->
-  <section class="hero">
+  <section class="hero" data-scene="intro">
     <div class="hero__bg" aria-hidden="true"></div>
     <div class="wrap hero__inner" [class.hero--photo]="photo">
-      <div class="hero__text">
+      <div class="hero__text" data-clear>
         <p class="kicker hero__kicker">{{ c.hero.kicker }}</p>
         <h1>{{ c.hero.title }}</h1>
-        <p class="lead">{{ c.hero.lead }}</p>
+        <p class="lead hero__lead">{{ c.hero.lead }}</p>
         <div class="hero__cta">
           <a class="btn" [href]="home() + '#proyectos'">{{ c.hero.projects }}</a>
           <a class="btn btn--ghost" [href]="home() + '#contacto'">{{ c.hero.contact }}</a>
@@ -92,7 +95,7 @@
       }
     </div>
 
-    <dl class="wrap stats">
+    <dl class="wrap stats leaving" data-clear>
       @for (s of c.hero.stats; track s.label) {
         <div class="stat">
           <dt>{{ s.label }}</dt>
@@ -103,14 +106,13 @@
   </section>
 
   <!-- Experiencia -->
-  <section id="experiencia" class="section wrap">
-    <header class="section__head" appReveal>
-      <span class="section__num">01</span>
-      <h2>{{ c.experience.title }}</h2>
-      <p class="section__intro">{{ c.experience.intro }}</p>
+  <section id="experiencia" class="section wrap" data-scene="work">
+    <header class="section__head">
+      <h2 class="opening" data-clear>{{ c.experience.title }}</h2>
+      <p class="section__intro" appReveal data-clear>{{ c.experience.intro }}</p>
     </header>
 
-    <article class="job" appReveal>
+    <article class="job" appReveal data-clear>
       <header class="job__head">
         <div>
           <h3>{{ c.experience.role }}</h3>
@@ -150,23 +152,27 @@
       </div>
     </article>
 
-    <h3 class="sub" appReveal>{{ c.experience.featuresTitle }}</h3>
+    <h3 class="sub" appReveal data-clear>{{ c.experience.featuresTitle }}</h3>
     <ul class="features">
       @for (f of c.experience.features; track f.title; let i = $index) {
-        <li class="feature" [appReveal]="i * 70">
-          <span class="feature__num">{{ pad(i + 1) }}</span>
-          <h4>{{ f.title }}</h4>
-          <p>{{ f.text }}</p>
+        <li [appReveal]="i * 70">
+          <details class="feature" appFold>
+            <summary>
+              <span class="feature__num">{{ pad(i + 1) }}</span>
+              <h4>{{ f.title }}</h4>
+            </summary>
+            <p>{{ f.text }}</p>
+          </details>
         </li>
       }
     </ul>
 
-    <div class="ai" appReveal>
+    <div class="ai" appReveal data-clear>
       <h3 class="sub">{{ c.ai.title }}</h3>
       <p class="section__intro">{{ c.ai.intro }}</p>
     </div>
-    <p class="label" appReveal>{{ c.ai.automationsTitle }}</p>
-    <ul class="ai__list">
+    <p class="label" appReveal data-clear>{{ c.ai.automationsTitle }}</p>
+    <ul class="ai__list leaving" data-clear>
       @for (a of c.ai.automations; track a.title; let i = $index) {
         <li class="ai__item" [appReveal]="i * 70">
           <h4>{{ a.title }}</h4>
@@ -174,30 +180,27 @@
         </li>
       }
     </ul>
-    <div class="ai__team" appReveal>
+    <div class="ai__team leaving" appReveal data-clear>
       <h4>{{ c.ai.team.title }}</h4>
       <p>{{ c.ai.team.text }}</p>
     </div>
 
-    <h3 class="sub" appReveal>{{ c.experience.stackTitle }}</h3>
-    <app-stack-shelf [stack]="c.experience.stack" />
+    <div class="room leaving" data-scene="stack">
+      <h3 class="sub opening" data-clear>{{ c.experience.stackTitle }}</h3>
+      <app-stack-shelf [stack]="c.experience.stack" [hint]="c.experience.shelfHint" />
+    </div>
   </section>
 
   <!-- Proyectos -->
-  <section id="proyectos" class="section wrap">
-    <header class="section__head" appReveal>
-      <span class="section__num">02</span>
-      <h2>{{ c.projects.title }}</h2>
-      <p class="section__intro">{{ c.projects.intro }}</p>
+  <section id="proyectos" class="section wrap" data-scene="spare">
+    <header class="section__head">
+      <h2 class="opening" data-clear>{{ c.projects.title }}</h2>
+      <p class="section__intro" appReveal data-clear>{{ c.projects.intro }}</p>
     </header>
 
-    <ol class="approach" [attr.aria-label]="c.projects.approachLabel">
+    <ol class="approach" data-clear [attr.aria-label]="c.projects.approachLabel">
       @for (step of c.projects.approach; track step.title; let i = $index) {
-        <li
-          class="approach__step"
-          [appReveal]="i * 90"
-          [style.z-index]="c.projects.approach.length - i"
-        >
+        <li class="approach__step" [appReveal]="i * 90">
           <span class="approach__num">{{ pad(i + 1) }}</span>
           <h3>{{ step.title }}</h3>
           <p>{{ step.text }}</p>
@@ -207,7 +210,8 @@
 
     @for (p of c.projects.items; track p.id; let odd = $odd; let i = $index) {
       <article
-        class="project"
+        class="project leaving"
+        [id]="'proyecto-' + p.id"
         [appProjectCard]="p"
         [index]="i"
         [flip]="odd"
@@ -218,63 +222,71 @@
   </section>
 
   <!-- Esta web -->
-  <section id="esta-web" class="section wrap">
-    <header class="section__head" appReveal>
-      <span class="section__num">03</span>
-      <h2>{{ c.site.title }}</h2>
-      <p class="section__intro">{{ c.site.intro }}</p>
+  <section id="esta-web" class="section wrap" data-scene="site">
+    <header class="section__head">
+      <h2 class="opening" data-clear>{{ c.site.title }}</h2>
+      <p class="section__intro" appReveal data-clear>{{ c.site.intro }}</p>
     </header>
-    <ul class="features features--even">
+    <ul class="features features--even leaving">
       @for (f of c.site.items; track f.title; let i = $index) {
-        <li class="feature" [appReveal]="(i % 3) * 70">
-          <span class="feature__num">{{ pad(i + 1) }}</span>
-          <h3>{{ f.title }}</h3>
-          <p>{{ f.text }}</p>
+        <li [appReveal]="(i % 3) * 70">
+          <details class="feature" appFold>
+            <summary>
+              <span class="feature__num">{{ pad(i + 1) }}</span>
+              <h3>{{ f.title }}</h3>
+            </summary>
+            <p>{{ f.text }}</p>
+          </details>
         </li>
       }
     </ul>
-    <p class="site__repo" appReveal>
+    <p class="site__repo leaving" appReveal>
       <a class="btn btn--ghost" [href]="siteRepo" target="_blank" rel="noopener">{{
         c.site.repo
       }}</a>
     </p>
   </section>
 
+  <!-- Pausa antes del final: las líneas se juntan camino del contacto -->
+  <div class="pause" data-scene="next"></div>
+
   <!-- Contacto -->
-  <section id="contacto" class="section wrap">
-    <div class="contact" appReveal>
-      <span class="section__num">04</span>
-      <h2>{{ c.contact.title }}</h2>
-      <p class="lead">{{ c.contact.text }}</p>
-      <dl class="facts">
-        @for (f of c.contact.facts; track f.label) {
-          <div>
-            <dt>{{ f.label }}</dt>
-            <dd>{{ f.value }}</dd>
-          </div>
-        }
-      </dl>
-      <div class="hero__cta">
-        @for (l of contactLinks; track l.label) {
-          @if (l.href.startsWith('mailto:')) {
-            <button
-              class="btn"
-              type="button"
-              [class.is-done]="emailCopied()"
-              (click)="copyEmail(l.href)"
-              [title]="c.contact.copyHint"
-            >
-              <span aria-live="polite">{{ emailCopied() ? c.contact.copied : l.label }}</span>
-            </button>
-          } @else {
-            <a class="btn btn--ghost" [href]="l.href" target="_blank" rel="noopener">{{
-              l.label
-            }}</a>
+  <section id="contacto" class="contact" data-scene="end" data-light>
+    <div class="wrap" appReveal>
+      <div class="contact__body" data-clear>
+        <p class="contact__intro">{{ c.contact.intro }}</p>
+        <h2>{{ c.contact.title }}</h2>
+        <p class="lead">{{ c.contact.text }}</p>
+        <dl class="facts">
+          @for (f of c.contact.facts; track f.label) {
+            <div>
+              <dt>{{ f.label }}</dt>
+              <dd>{{ f.value }}</dd>
+            </div>
           }
-        }
-        @if (cv(); as cvHref) {
-          <a class="btn btn--ghost" [href]="cvHref" download>{{ c.hero.cv }}</a>
-        }
+        </dl>
+        <div class="hero__cta">
+          @for (l of contactLinks; track l.label) {
+            @if (l.href.startsWith('mailto:')) {
+              <button
+                class="btn"
+                type="button"
+                [class.is-done]="emailCopied()"
+                (click)="copyEmail(l.href)"
+                [title]="c.contact.copyHint"
+              >
+                <span aria-live="polite">{{ emailCopied() ? c.contact.copied : l.label }}</span>
+              </button>
+            } @else {
+              <a class="btn btn--ghost" [href]="l.href" target="_blank" rel="noopener">{{
+                l.label
+              }}</a>
+            }
+          }
+          @if (cv(); as cvHref) {
+            <a class="btn btn--ghost" [href]="cvHref" download>{{ c.hero.cv }}</a>
+          }
+        </div>
       </div>
     </div>
   </section>

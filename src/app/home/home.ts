@@ -22,6 +22,8 @@ import {
   SITE_REPO,
 } from '../content/content';
 import { Seo } from '../seo';
+import { Fold } from './fold';
+import { LineField } from './line-field/line-field';
 import { pad } from './pad';
 import { ProjectCard } from './project-card/project-card';
 import { Reveal } from './reveal';
@@ -33,7 +35,7 @@ const SECTIONS = ['experiencia', 'proyectos', 'esta-web', 'contacto'] as const;
 
 @Component({
   selector: 'app-home',
-  imports: [NgOptimizedImage, ProjectCard, Reveal, StackShelf, ThemeToggle],
+  imports: [Fold, LineField, NgOptimizedImage, ProjectCard, Reveal, StackShelf, ThemeToggle],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

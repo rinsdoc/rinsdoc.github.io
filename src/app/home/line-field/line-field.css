@@ -1,0 +1,16 @@
+/* El lienzo lee de aquí sus colores: las líneas (color) y el toque del puntero (borde superior) */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  color: light-dark(rgb(29 27 25 / 7.5%), rgb(239 235 229 / 8%));
+  border: 0 solid;
+  border-top-color: var(--accent);
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
